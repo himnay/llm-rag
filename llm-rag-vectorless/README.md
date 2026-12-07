@@ -9,7 +9,8 @@ Two vectorless retrieval approaches backed by Claude for generation — no embed
 
 ---
 
-## <span style="color:hsl(354,80%,58%)">What is Vectorless RAG?</span>
+<a id="what-is-vectorless-rag"></a>
+## <span style="color:hsl(354,80%,58%)"><a name="h-00-what-is-vectorless-rag"><img src="images/icons/heading/README/00-what-is-vectorless-rag.svg" height="36" align="middle" alt="What is Vectorless RAG?"></a></span>
 
 - **Standard RAG** converts every document chunk into a high-dimensional vector using an embedding model
     - Those vectors are stored in a vector database (Pinecone, Weaviate, pgvector, etc.)
@@ -25,7 +26,8 @@ Two vectorless retrieval approaches backed by Claude for generation — no embed
 
 ---
 
-## <span style="color:hsl(131,80%,58%)">Retriever 1 — BM25 (local, always-on)</span>
+<a id="retriever-1--bm25-local-always-on"></a>
+## <span style="color:hsl(131,80%,58%)"><a name="h-00-retriever-1-bm25-local-always-on"><img src="images/icons/heading/README/00-retriever-1-bm25-local-always-on.svg" height="36" align="middle" alt="Retriever 1 — BM25 (local, always-on)"></a></span>
 
 - **BM25 (Best Match 25)** is a classic probabilistic information-retrieval ranking function developed from the BM (Best
   Match) family of models
@@ -55,7 +57,8 @@ IDF(t) = log( (N − df(t) + 0.5) / (df(t) + 0.5) + 1 )
 
 ---
 
-## <span style="color:hsl(269,80%,58%)">Retriever 2 — PageIndex (cloud, reasoning-based)</span>
+<a id="retriever-2--pageindex-cloud-reasoning-based"></a>
+## <span style="color:hsl(269,80%,58%)"><a name="h-00-retriever-2-pageindex-cloud-reasoning-based"><img src="images/icons/heading/README/00-retriever-2-pageindex-cloud-reasoning-based.svg" height="36" align="middle" alt="Retriever 2 — PageIndex (cloud, reasoning-based)"></a></span>
 
 - [PageIndex](https://pageindex.ai) by VectifyAI is a vectorless RAG cloud service with no embedding step on either the
   indexing or query side
@@ -98,7 +101,8 @@ sequenceDiagram
 
 ---
 
-## <span style="color:hsl(46,80%,50%)">Project Architecture</span>
+<a id="project-architecture"></a>
+## <span style="color:hsl(46,80%,50%)"><a name="h-00-project-architecture"><img src="images/icons/heading/README/00-project-architecture.svg" height="36" align="middle" alt="Project Architecture"></a></span>
 
 ```
 src/main/
@@ -147,7 +151,8 @@ src/main/
 
 ---
 
-## <span style="color:hsl(236,80%,58%)">API Endpoints</span>
+<a id="api-endpoints"></a>
+## <span style="color:hsl(236,80%,58%)"><a name="h-00-api-endpoints"><img src="images/icons/heading/README/00-api-endpoints.svg" height="36" align="middle" alt="API Endpoints"></a></span>
 
 ### <span style="color:hsl(14,80%,58%)">`POST /api/rag/chat`</span>
 
@@ -187,7 +192,8 @@ PageIndex tree-reasoning retrieval + Claude. Requires PageIndex to be enabled.
 
 ---
 
-## <span style="color:hsl(204,80%,58%)">Configuration</span>
+<a id="configuration"></a>
+## <span style="color:hsl(204,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
 ```yaml
 # application.yaml
@@ -211,7 +217,8 @@ rag:
 
 ---
 
-## <span style="color:hsl(341,80%,58%)">Running Locally</span>
+<a id="running-locally"></a>
+## <span style="color:hsl(341,80%,58%)"><a name="h-00-running-locally"><img src="images/icons/heading/README/00-running-locally.svg" height="36" align="middle" alt="Running Locally"></a></span>
 
 **Prerequisites:** Java 27, Maven 3.9+, Anthropic API key.
 
@@ -254,7 +261,8 @@ curl -s -X POST http://localhost:8080/api/rag/chat-pageindex \
 
 ---
 
-## <span style="color:hsl(34,80%,58%)">BM25 vs PageIndex</span>
+<a id="bm25-vs-pageindex"></a>
+## <span style="color:hsl(34,80%,58%)"><a name="h-00-bm25-vs-pageindex"><img src="images/icons/heading/README/00-bm25-vs-pageindex.svg" height="36" align="middle" alt="BM25 vs PageIndex"></a></span>
 
 |                            | BM25                            | PageIndex                             |
 |----------------------------|---------------------------------|---------------------------------------|
@@ -273,7 +281,8 @@ Sources:
 - [PageIndex GitHub (VectifyAI/PageIndex)](https://github.com/VectifyAI/PageIndex)
 - [Vectorless RAG cookbook](https://docs.pageindex.ai/cookbook/vectorless-rag-pageindex)
 
-## <span style="color:hsl(171,80%,58%)">🧩 Design patterns</span>
+<a id="-design-patterns"></a>
+## <span style="color:hsl(171,80%,58%)">🧩 <a name="h-00-design-patterns"><img src="images/icons/heading/README/00-design-patterns.svg" height="36" align="middle" alt="Design patterns"></a></span>
 
 - The two retrieval paths (local **BM25** and remote **PageIndex**) are exposed as separate endpoints with intentionally
   different response shapes
@@ -285,7 +294,8 @@ Sources:
 - See the [Design patterns section](../llm-rag-pipeline/README.md#design-patterns) in `llm-rag-pipeline` for the
   full GoF pattern inventory used across the llm-rag modules
 
-## <span style="color:hsl(309,80%,58%)">🏗️ Build & test</span>
+<a id="-build--test"></a>
+## <span style="color:hsl(309,80%,58%)">🏗️ <a name="h-00-build-test"><img src="images/icons/heading/README/00-build-test.svg" height="36" align="middle" alt="Build &amp; test"></a></span>
 
 ```bash
 mvn test

@@ -2,7 +2,8 @@
 
 <img src="image/spring-logo.png" alt="logo" width="80"/>
 
-## <span style="color:hsl(170,80%,58%)">Table of contents</span>
+<a id="table-of-contents"></a>
+## <span style="color:hsl(170,80%,58%)"><a name="h-00-table-of-contents"><img src="images/icons/heading/README/00-table-of-contents.svg" height="36" align="middle" alt="Table of contents"></a></span>
 
 1. 🔹 [The problem](#the-problem)
 2. 🏗️ [Architecture at a glance](#architecture-at-a-glance)
@@ -20,7 +21,7 @@ service, and a knowledge-graph pipeline. Each module is an independent Spring Bo
 the root `pom.xml` is a plain aggregator.
 
 <a id="the-problem"></a>
-## <span style="color:hsl(307,80%,58%)">1. 🔹 The problem</span>
+## <span style="color:hsl(307,80%,58%)">1. 🔹 <a name="h-01-the-problem"><img src="images/icons/heading/README/01-the-problem.svg" height="36" align="middle" alt="The problem"></a></span>
 
 Large language models answer from frozen training-time knowledge. They cannot see a company's HR
 policies, an internal wiki, a product's release notes, or a live org chart — and asking them to
@@ -73,7 +74,7 @@ embeds the question, fetches the nearest segments and hands them to the model wi
 <p align="center"><sub>Diagrams: <a href="https://docs.langchain4j.dev/tutorials/rag">LangChain4j RAG tutorial</a>, Apache-2.0.</sub></p>
 
 <a id="architecture-at-a-glance"></a>
-## <span style="color:hsl(85,80%,58%)">2. 🏗️ Architecture at a glance</span>
+## <span style="color:hsl(85,80%,58%)">2. 🏗️ <a name="h-02-architecture-at-a-glance"><img src="images/icons/heading/README/02-architecture-at-a-glance.svg" height="36" align="middle" alt="Architecture at a glance"></a></span>
 
 ```mermaid
 flowchart TB
@@ -117,7 +118,7 @@ the root aggregator POM, the corporate `super-pom` parent (Java 27, Spring Boot 
 shape of "retrieve, then generate."
 
 <a id="how-the-three-retrieval-strategies-compare-answering-the-same-question"></a>
-## <span style="color:hsl(222,80%,58%)">3. ❓ How the three retrieval strategies compare answering the same question</span>
+## <span style="color:hsl(222,80%,58%)">3. ❓ <a name="h-03-how-the-three-retrieval-strategies-compare-answering-the-same-question"><img src="images/icons/heading/README/03-how-the-three-retrieval-strategies-compare-answering-the-same-question.svg" height="36" align="middle" alt="How the three retrieval strategies compare answering the same question"></a></span>
 
 The sequence diagram below shows how differently each module resolves an identical natural-language
 question — this is the clearest way to see why they are three separate services rather than one
@@ -158,7 +159,7 @@ sequenceDiagram
 | [`llm-rag-graph`](llm-rag-graph/README.md)           | Graph RAG                          | Neo4j knowledge graph             | Claude reasons over traversed graph context                 |
 
 <a id="modules"></a>
-## <span style="color:hsl(360,80%,58%)">4. 🏗️ Modules</span>
+## <span style="color:hsl(360,80%,58%)">4. 🏗️ <a name="h-04-modules"><img src="images/icons/heading/README/04-modules.svg" height="36" align="middle" alt="Modules"></a></span>
 
 ### <span style="color:hsl(137,80%,58%)">[llm-rag-pipeline](llm-rag-pipeline/README.md) — Spring AI vector RAG backend</span>
 
@@ -205,7 +206,7 @@ sequenceDiagram
 </ul>
 
 <a id="design-patterns"></a>
-## <span style="color:hsl(190,80%,58%)">5. 🏗️ Design patterns</span>
+## <span style="color:hsl(190,80%,58%)">5. 🏗️ <a name="h-05-design-patterns"><img src="images/icons/heading/README/05-design-patterns.svg" height="36" align="middle" alt="Design patterns"></a></span>
 
 The variation points across the modules are modelled with classic Gang-of-Four patterns —
 Strategy, Chain of Responsibility, Factory, Template Method, Composite, Proxy, Facade, Adapter —
@@ -224,7 +225,7 @@ Patterns are deliberately *omitted* where no real variation point exists.
 | **Facade**                   | `KnowledgeLifecycleService`, `GraphRAGService`                                                                      | Hide multi-step orchestration behind a single interface              |
 
 <a id="recent-improvements"></a>
-## <span style="color:hsl(327,80%,58%)">6. 🔹 Recent improvements</span>
+## <span style="color:hsl(327,80%,58%)">6. 🔹 <a name="h-06-recent-improvements"><img src="images/icons/heading/README/06-recent-improvements.svg" height="36" align="middle" alt="Recent improvements"></a></span>
 
 ### <span style="color:hsl(105,80%,58%)">llm-rag-pipeline</span>
 
@@ -258,7 +259,7 @@ Patterns are deliberately *omitted* where no real variation point exists.
 | **Test coverage**                         | `AnthropicLLMServiceTest` — network failure and auth failure scenarios. `GraphRAGServiceTest` — LLM exception propagation test.                                                            |
 
 <a id="prompt-injection-security"></a>
-## <span style="color:hsl(20,80%,58%)">7. 🔐 Prompt Injection Security</span>
+## <span style="color:hsl(20,80%,58%)">7. 🔐 <a name="h-07-prompt-injection-security"><img src="images/icons/heading/README/07-prompt-injection-security.svg" height="36" align="middle" alt="Prompt Injection Security"></a></span>
 
 `llm-rag-pipeline` implements a two-layer defence against prompt injection. Both layers are active whenever generation is enabled.
 
@@ -298,7 +299,7 @@ To disable the guard entirely (not recommended in production): set `INJECTION_GU
 ---
 
 <a id="building-and-testing"></a>
-## <span style="color:hsl(347,80%,58%)">8. 🧪 Building and testing</span>
+## <span style="color:hsl(347,80%,58%)">8. 🧪 <a name="h-08-building-and-testing"><img src="images/icons/heading/README/08-building-and-testing.svg" height="36" align="middle" alt="Building and testing"></a></span>
 
 ```bash
 # build everything
@@ -348,7 +349,7 @@ What was verified in this pass (compiling and running with an Azul Zulu 25 JDK, 
 ---
 
 <a id="technology-deep-dive"></a>
-## <span style="color:hsl(262,80%,58%)">9. 🧰 Technology Deep Dive</span>
+## <span style="color:hsl(262,80%,58%)">9. 🧰 <a name="h-09-technology-deep-dive"><img src="images/icons/heading/README/09-technology-deep-dive.svg" height="36" align="middle" alt="Technology Deep Dive"></a></span>
 
 This section explains every significant technology used across the three modules — what each one is
 and exactly how this project uses it.

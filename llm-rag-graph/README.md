@@ -9,7 +9,8 @@ A **Graph RAG** (Retrieval-Augmented Generation) pipeline built on **Neo4j** and
 
 ---
 
-## <span style="color:hsl(336,80%,58%)">What is RAG?</span>
+<a id="what-is-rag"></a>
+## <span style="color:hsl(336,80%,58%)"><a name="h-00-what-is-rag"><img src="images/icons/heading/README/00-what-is-rag.svg" height="36" align="middle" alt="What is RAG?"></a></span>
 
 - **Retrieval-Augmented Generation (RAG)** combines a structured retrieval step with a large language model
 - Instead of relying solely on the model's training-time knowledge, relevant context is fetched at query time
@@ -18,7 +19,8 @@ A **Graph RAG** (Retrieval-Augmented Generation) pipeline built on **Neo4j** and
 
 ---
 
-## <span style="color:hsl(113,80%,58%)">Traditional RAG vs Graph RAG</span>
+<a id="traditional-rag-vs-graph-rag"></a>
+## <span style="color:hsl(113,80%,58%)"><a name="h-00-traditional-rag-vs-graph-rag"><img src="images/icons/heading/README/00-traditional-rag-vs-graph-rag.svg" height="36" align="middle" alt="Traditional RAG vs Graph RAG"></a></span>
 
 | Dimension                  | Traditional RAG                               | Graph RAG                                                          |
 |----------------------------|-----------------------------------------------|--------------------------------------------------------------------|
@@ -49,7 +51,8 @@ Employee -[:WORKS_ON]-> Project <-[:WORKS_ON]- Employee -[:REPORTS_TO*]-> Eve
 
 ---
 
-## <span style="color:hsl(28,80%,58%)">Architecture</span>
+<a id="architecture"></a>
+## <span style="color:hsl(28,80%,58%)"><a name="h-00-architecture"><img src="images/icons/heading/README/00-architecture.svg" height="36" align="middle" alt="Architecture"></a></span>
 
 ```mermaid
 flowchart TB
@@ -105,7 +108,8 @@ sequenceDiagram
 
 ---
 
-## <span style="color:hsl(303,80%,58%)">Knowledge Graph — TechCorp</span>
+<a id="knowledge-graph--techcorp"></a>
+## <span style="color:hsl(303,80%,58%)"><a name="h-00-knowledge-graph-techcorp"><img src="images/icons/heading/README/00-knowledge-graph-techcorp.svg" height="36" align="middle" alt="Knowledge Graph — TechCorp"></a></span>
 
 The seeder (`GraphDataSeeder`) builds a realistic 4-level corporate hierarchy on startup.
 
@@ -179,7 +183,8 @@ flowchart TB
 
 ---
 
-## <span style="color:hsl(356,80%,58%)">Tech Stack</span>
+<a id="tech-stack"></a>
+## <span style="color:hsl(356,80%,58%)"><a name="h-00-tech-stack"><img src="images/icons/heading/README/00-tech-stack.svg" height="36" align="middle" alt="Tech Stack"></a></span>
 
 | Layer       | Technology                                                       |
 |-------------|------------------------------------------------------------------|
@@ -192,7 +197,8 @@ flowchart TB
 
 ---
 
-## <span style="color:hsl(133,80%,58%)">Prerequisites</span>
+<a id="prerequisites"></a>
+## <span style="color:hsl(133,80%,58%)"><a name="h-00-prerequisites"><img src="images/icons/heading/README/00-prerequisites.svg" height="36" align="middle" alt="Prerequisites"></a></span>
 
 - Java 27
 - Maven 3.9+
@@ -201,7 +207,8 @@ flowchart TB
 
 ---
 
-## <span style="color:hsl(271,80%,58%)">Setup</span>
+<a id="setup"></a>
+## <span style="color:hsl(271,80%,58%)"><a name="h-00-setup"><img src="images/icons/heading/README/00-setup.svg" height="36" align="middle" alt="Setup"></a></span>
 
 ### <span style="color:hsl(48,80%,50%)">1. Start Neo4j</span>
 
@@ -238,7 +245,8 @@ export NEO4J_PASSWORD=password       # default: password
 
 ---
 
-## <span style="color:hsl(101,80%,58%)">API Reference</span>
+<a id="api-reference"></a>
+## <span style="color:hsl(101,80%,58%)"><a name="h-00-api-reference"><img src="images/icons/heading/README/00-api-reference.svg" height="36" align="middle" alt="API Reference"></a></span>
 
 ### <span style="color:hsl(238,80%,58%)">Query the RAG pipeline</span>
 
@@ -290,7 +298,8 @@ GET /actuator/health
 
 ---
 
-## <span style="color:hsl(291,80%,58%)">Example questions to try</span>
+<a id="example-questions-to-try"></a>
+## <span style="color:hsl(291,80%,58%)"><a name="h-00-example-questions-to-try"><img src="images/icons/heading/README/00-example-questions-to-try.svg" height="36" align="middle" alt="Example questions to try"></a></span>
 
 ```
 Who does Alice Chen report to?
@@ -305,7 +314,8 @@ What projects is James Wright involved in?
 
 ---
 
-## <span style="color:hsl(68,80%,50%)">Configuration</span>
+<a id="configuration"></a>
+## <span style="color:hsl(68,80%,50%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
 Key settings in `application.yaml`:
 
@@ -322,7 +332,8 @@ app:
 
 ---
 
-## <span style="color:hsl(206,80%,58%)">How the context extraction works</span>
+<a id="how-the-context-extraction-works"></a>
+## <span style="color:hsl(206,80%,58%)"><a name="h-00-how-the-context-extraction-works"><img src="images/icons/heading/README/00-how-the-context-extraction-works.svg" height="36" align="middle" alt="How the context extraction works"></a></span>
 
 1. **Keyword extraction** — stop words are stripped; up to 8 meaningful terms are pulled from the question.
 2. **Full-text index search** — Neo4j's `entitySearch` index is queried for matching node names across all labels.
@@ -335,7 +346,8 @@ app:
 5. **Prompt injection** — the formatted context block is prepended to the LLM prompt so Claude reasons over graph facts,
    not its training weights.
 
-## <span style="color:hsl(343,80%,58%)">🧩 Design patterns</span>
+<a id="-design-patterns"></a>
+## <span style="color:hsl(343,80%,58%)">🧩 <a name="h-00-design-patterns"><img src="images/icons/heading/README/00-design-patterns.svg" height="36" align="middle" alt="Design patterns"></a></span>
 
 - `GraphRAGService` acts as a **Facade** over the full multi-step flow: keyword extraction → graph traversal → prompt
   assembly → LLM call
@@ -347,7 +359,8 @@ app:
   full GoF pattern inventory used across the llm-rag modules and the reasoning about where patterns are deliberately not
   applied
 
-## <span style="color:hsl(121,80%,58%)">LLM Integration — Anthropic Java SDK (not Spring AI)</span>
+<a id="llm-integration--anthropic-java-sdk-not-spring-ai"></a>
+## <span style="color:hsl(121,80%,58%)"><a name="h-00-llm-integration-anthropic-java-sdk-not-spring-ai"><img src="images/icons/heading/README/00-llm-integration-anthropic-java-sdk-not-spring-ai.svg" height="36" align="middle" alt="LLM Integration — Anthropic Java SDK (not Spring AI)"></a></span>
 
 `AnthropicLLMService` calls Claude via the **`anthropic-java` SDK** (version 2.34) directly, bypassing Spring AI's
 `ChatClient` abstraction entirely. This is intentional: Anthropic-specific features — extended thinking mode and
@@ -390,7 +403,8 @@ clients always receive a valid JSON response.
 
 ---
 
-## <span style="color:hsl(173,80%,58%)">🏗️ Build & test</span>
+<a id="-build--test"></a>
+## <span style="color:hsl(173,80%,58%)">🏗️ <a name="h-00-build-test"><img src="images/icons/heading/README/00-build-test.svg" height="36" align="middle" alt="Build &amp; test"></a></span>
 
 ```bash
 mvn test

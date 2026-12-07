@@ -36,7 +36,8 @@ Diagram: <a href="https://docs.spring.io/spring-ai/reference/api/retrieval-augme
 
 ---
 
-## <span style="color:hsl(240,80%,58%)">High-level Architecture</span>
+<a id="high-level-architecture"></a>
+## <span style="color:hsl(240,80%,58%)"><a name="h-00-high-level-architecture"><img src="images/icons/heading/README/00-high-level-architecture.svg" height="36" align="middle" alt="High-level Architecture"></a></span>
 
 ```mermaid
 flowchart TB
@@ -106,7 +107,8 @@ flowchart TB
 
 ---
 
-## <span style="color:hsl(17,80%,58%)">Request-flow Sequence Diagrams</span>
+<a id="request-flow-sequence-diagrams"></a>
+## <span style="color:hsl(17,80%,58%)"><a name="h-00-request-flow-sequence-diagrams"><img src="images/icons/heading/README/00-request-flow-sequence-diagrams.svg" height="36" align="middle" alt="Request-flow Sequence Diagrams"></a></span>
 
 ### <span style="color:hsl(155,80%,58%)">Ingestion (once — build the knowledge base)</span>
 
@@ -282,7 +284,8 @@ sequenceDiagram
 
 ---
 
-## <span style="color:hsl(122,80%,58%)">Package Map (`com.org.*`)</span>
+<a id="package-map-comorg"></a>
+## <span style="color:hsl(122,80%,58%)"><a name="h-00-package-map-com-org"><img src="images/icons/heading/README/00-package-map-com-org.svg" height="36" align="middle" alt="Package Map (com.org.)"></a></span>
 
 | Package                  | Key classes                                                                                                                                                                                                      | Responsibility                                                                                                                                     |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -315,7 +318,8 @@ sequenceDiagram
 
 ---
 
-## <span style="color:hsl(260,80%,58%)">REST API</span>
+<a id="rest-api"></a>
+## <span style="color:hsl(260,80%,58%)"><a name="h-00-rest-api"><img src="images/icons/heading/README/00-rest-api.svg" height="36" align="middle" alt="REST API"></a></span>
 
 | Method   | Path                                 | Auth | Description                                                 |
 |----------|--------------------------------------|------|-------------------------------------------------------------|
@@ -333,7 +337,8 @@ sequenceDiagram
 
 ---
 
-## <span style="color:hsl(37,80%,58%)">Configuration Reference</span>
+<a id="configuration-reference"></a>
+## <span style="color:hsl(37,80%,58%)"><a name="h-00-configuration-reference"><img src="images/icons/heading/README/00-configuration-reference.svg" height="36" align="middle" alt="Configuration Reference"></a></span>
 
 All knobs are in `application.yml` under the `app:` prefix.
 
@@ -525,7 +530,8 @@ they reach the prompt. Both can be active at once. It's wired as a `defaultAdvis
 
 ---
 
-## <span style="color:hsl(195,80%,58%)">Query Transformation Modes</span>
+<a id="query-transformation-modes"></a>
+## <span style="color:hsl(195,80%,58%)"><a name="h-00-query-transformation-modes"><img src="images/icons/heading/README/00-query-transformation-modes.svg" height="36" align="middle" alt="Query Transformation Modes"></a></span>
 
 Before retrieval, the raw query can be rewritten to improve recall. Controlled by `app.retrieval.query-transform.mode`:
 
@@ -561,7 +567,8 @@ The passage is never returned to the user — only its embedding is used as the 
 
 ---
 
-## <span style="color:hsl(332,80%,58%)">Chunking Strategies</span>
+<a id="chunking-strategies"></a>
+## <span style="color:hsl(332,80%,58%)"><a name="h-00-chunking-strategies"><img src="images/icons/heading/README/00-chunking-strategies.svg" height="36" align="middle" alt="Chunking Strategies"></a></span>
 
 Chunking is the *transform* step of Spring AI's ETL model: `DocumentReaderFactory` picks the
 reader (PDF, Markdown, Excel, JSON, plain text, Tika for anything else; database rows come from
@@ -590,7 +597,8 @@ Six `ChunkingStrategy` implementations, selected via `app.chunking.strategy`:
 
 ---
 
-## <span style="color:hsl(110,80%,58%)">Reranking Strategies</span>
+<a id="reranking-strategies"></a>
+## <span style="color:hsl(110,80%,58%)"><a name="h-00-reranking-strategies"><img src="images/icons/heading/README/00-reranking-strategies.svg" height="36" align="middle" alt="Reranking Strategies"></a></span>
 
 A second-stage reranker re-scores candidates after first-stage retrieval. Controlled by
 `app.retrieval.rerank.strategy` (requires `rerank.enabled: true`):
@@ -611,7 +619,8 @@ automatically when the circuit is open).
 
 ---
 
-## <span style="color:hsl(247,80%,58%)">Spring AI Components Used</span>
+<a id="spring-ai-components-used"></a>
+## <span style="color:hsl(247,80%,58%)"><a name="h-00-spring-ai-components-used"><img src="images/icons/heading/README/00-spring-ai-components-used.svg" height="36" align="middle" alt="Spring AI Components Used"></a></span>
 
 This project prefers a real Spring AI building block over a hand-rolled equivalent wherever one
 exists at the pinned version (`spring-ai 2.0.1`). Where it doesn't exist yet, the custom code stays.
@@ -638,7 +647,8 @@ project's dual-store architecture).
 
 ---
 
-## <span style="color:hsl(25,80%,58%)">Design Patterns</span>
+<a id="design-patterns"></a>
+## <span style="color:hsl(25,80%,58%)"><a name="h-00-design-patterns"><img src="images/icons/heading/README/00-design-patterns.svg" height="36" align="middle" alt="Design Patterns"></a></span>
 
 | Pattern                     | Where                                                                                                                                                                                                                   | Why                                               |
 |-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------|
@@ -653,7 +663,8 @@ project's dual-store architecture).
 
 ---
 
-## <span style="color:hsl(162,80%,58%)">Getting Started</span>
+<a id="getting-started"></a>
+## <span style="color:hsl(162,80%,58%)"><a name="h-00-getting-started"><img src="images/icons/heading/README/00-getting-started.svg" height="36" align="middle" alt="Getting Started"></a></span>
 
 ### <span style="color:hsl(300,80%,58%)">Prerequisites</span>
 
@@ -719,7 +730,8 @@ Response fields:
 
 ---
 
-## <span style="color:hsl(182,80%,58%)">OAuth2/Keycloak Authentication</span>
+<a id="oauth2keycloak-authentication"></a>
+## <span style="color:hsl(182,80%,58%)"><a name="h-00-oauth2-keycloak-authentication"><img src="images/icons/heading/README/00-oauth2-keycloak-authentication.svg" height="36" align="middle" alt="OAuth2/Keycloak Authentication"></a></span>
 
 - All `/api/**` routes are protected when `app.security.auth-enabled=true` (default: open in dev — `false`)
 - Authentication is Keycloak-issued OAuth2 JWTs, not the old custom API-key/Postgres scheme — the
@@ -753,7 +765,8 @@ curl -s -X POST http://localhost:8085/api/v1/retrieve \
 
 ---
 
-## <span style="color:hsl(320,80%,58%)">Security</span>
+<a id="security-1"></a>
+## <span style="color:hsl(320,80%,58%)"><a name="h-00-security"><img src="images/icons/heading/README/00-security.svg" height="36" align="middle" alt="Security"></a></span>
 
 ### <span style="color:hsl(97,80%,58%)">Prompt Injection Protection</span>
 
@@ -817,7 +830,8 @@ app:
 
 ---
 
-## <span style="color:hsl(65,80%,50%)">Build & Test</span>
+<a id="build--test"></a>
+## <span style="color:hsl(65,80%,50%)"><a name="h-00-build-test"><img src="images/icons/heading/README/00-build-test.svg" height="36" align="middle" alt="Build &amp; Test"></a></span>
 
 ```bash
 # Unit tests only (no Docker required)
@@ -837,7 +851,8 @@ Test infrastructure:
 
 ---
 
-## <span style="color:hsl(202,80%,58%)">Project Structure</span>
+<a id="project-structure"></a>
+## <span style="color:hsl(202,80%,58%)"><a name="h-00-project-structure"><img src="images/icons/heading/README/00-project-structure.svg" height="36" align="middle" alt="Project Structure"></a></span>
 
 ```
 llm-rag-pipeline/
@@ -866,7 +881,8 @@ llm-rag-pipeline/
     └── web/                         # Exception handler, request-ID filter, request logging interceptor
 ```
 
-## <span style="color:hsl(340,80%,58%)">Service Ports</span>
+<a id="service-ports"></a>
+## <span style="color:hsl(340,80%,58%)"><a name="h-00-service-ports"><img src="images/icons/heading/README/00-service-ports.svg" height="36" align="middle" alt="Service Ports"></a></span>
 
 | Service               | Port               |
 |-----------------------|--------------------|
