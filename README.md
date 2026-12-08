@@ -825,7 +825,7 @@ as the code evolves.
 YAML file.
 
 **How it's used here:** One `docker-compose.yml` at the repository root holds the infrastructure
-for all three modules: PostgreSQL 19 (beta) on 5432, OpenSearch 3.8 on 9200 with OpenSearch
+for all three modules: PostgreSQL 19 on 5432, OpenSearch 3.8 on 9200 with OpenSearch
 Dashboards on 5601, MongoDB 8 on 27017 with Mongo Express on 8082, Redis 8 on 6379 with
 RedisInsight on 5540, and Neo4j 2026.09 (APOC enabled) on 7474/7687. The applications themselves
 run from Maven or the IDE (`llm-rag-pipeline` on 8081, `llm-rag-graph` and `llm-rag-vectorless`
