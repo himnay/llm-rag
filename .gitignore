@@ -1,5 +1,4 @@
 .idea
 target
 **/.claude
-# .github holds dependabot/workflows and must be tracked
 **/target
