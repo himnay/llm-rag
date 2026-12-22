@@ -231,7 +231,7 @@ Patterns are deliberately *omitted* where no real variation point exists.
 
 | Area                                         | Change                                                                                                                                                                                                                                                                                                                                                                  |
 |----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Multi-turn conversation**                  | `GenerationService` now holds a `MessageWindowChatMemory` (Spring AI 2.0.1). Pass `conversationId` in `GenerateRequest` to continue a session; omit it for single-turn (UUID generated per request). Conversation ID is injected via `ChatMemory.CONVERSATION_ID` advisor param.                                                                                        |
+| **Multi-turn conversation**                  | `GenerationService` now holds a `MessageWindowChatMemory`. Pass `conversationId` in `GenerateRequest` to continue a session; omit it for single-turn (UUID generated per request). Conversation ID is injected via `ChatMemory.CONVERSATION_ID` advisor param.                                                                                        |
 | **Streaming generation (SSE)**               | `POST /api/v1/generate/stream` returns `text/event-stream` via `Flux<String>`. Same RAG pipeline as the blocking endpoint — injection guard, context rebuild, ChatMemory advisor.                                                                                                                                                                                       |
 | **Async ingestion**                          | `POST /api/v1/admin/lifecycle/upload/async` copies the file and immediately returns HTTP 202 with a `jobId`; ingestion runs on its own bounded `ingestionJobExecutor` (a full queue answers 503 + `Retry-After`). `GET /api/v1/admin/lifecycle/upload/{jobId}/status` polls the `IngestionJob` (PENDING → RUNNING → DONE / FAILED); finished jobs are kept for an hour. |
 | **Command pattern for lifecycle**            | `IngestCommand`, `DeleteCommand`, `IngestAllCommand` wrap each lifecycle operation. `CommandExecutor` provides audit logging at a single point.                                                                                                                                                                                                                         |
@@ -315,34 +315,14 @@ mvn -pl llm-rag-graph test
 Each module's README documents its own runtime prerequisites (Docker infra, API keys) — those are
 needed to **run** the services, not to build or test them.
 
-### <span style="color:hsl(125,80%,58%)">Java 25 / Spring AI 2.0 migration verification</span>
+### <span style="color:hsl(125,80%,58%)">Runtime: Java 27, Spring AI 2.0.2</span>
 
-All three modules build against Java 25 and Spring AI 2.0.1 by inheritance from the shared
-`super-pom` → `llm-bom` parent chain (`java.version=25`, `spring-ai.version=2.0.0`); no module
-overrides either property, and the Dockerfiles for `llm-rag-pipeline`, `llm-rag-vectorless`, and
-`llm-rag-graph` now build and run on `eclipse-temurin:25-jdk`/`25-jre`/`25-jre-alpine`.
-
-What was verified in this pass (compiling and running with an Azul Zulu 25 JDK, offline `mvn -o`):
+All three modules inherit both versions from `super-pom` 1.2.2 / `learning-bom` 3.1.1; no module overrides either. The Dockerfiles build and run on `sapmachine:27`.
 
 <ul>
 
-- **Compile** — `mvn -o clean compile` succeeds for the aggregator and all three submodules.
-- **Test** — `mvn -o clean test` succeeds for all three submodules: `llm-rag-pipeline` (150 passed,
-  21 skipped — Testcontainers-backed Postgres/OpenSearch tests, no Docker available here),
-  `llm-rag-vectorless` (8 passed), `llm-rag-graph` (20 passed, 8 skipped — Testcontainers-backed
-  Neo4j tests). One genuine regression was found and fixed during this verification:
-  `GraphContextExtractorTest` mocked a `Neo4jClient.RunnableSpecThenProject` type that doesn't
-  exist on the Spring Data Neo4j version pulled in by Spring Boot 4.1; it now mocks
-  `Neo4jClient.UnboundRunnableSpec`, the type `Neo4jClient.query(...)` actually returns.
-- **Boot attempt** (`mvn spring-boot:run`, no Docker) — `llm-rag-vectorless` and `llm-rag-graph`
-  both start cleanly (Tomcat up on :8080, full context loaded); `llm-rag-graph` logs and continues
-  past failed Neo4j index creation (`localhost:7687` unreachable) rather than failing hard.
-  `llm-rag-pipeline` fails context startup only at the Postgres/Flyway step (`localhost:5432`
-  refused) — every bean up to that point wires correctly, confirming the Java 25 / Spring AI 2.0
-  bump didn't break dependency injection.
-- **Not verified** — full integration against live Postgres, OpenSearch, or Neo4j, and anything
-  requiring Docker/Testcontainers or `docker compose up`, since Docker is unavailable in this
-  environment.
+- Without Docker, the Testcontainers-backed tests (Postgres/OpenSearch in `llm-rag-pipeline`, Neo4j in `llm-rag-graph`) are skipped, not failed.
+- `llm-rag-vectorless` and `llm-rag-graph` start without their infrastructure (`llm-rag-graph` logs the failed Neo4j index creation and continues). `llm-rag-pipeline` needs Postgres at startup, for Flyway.
 
 </ul>
 
@@ -398,7 +378,7 @@ dev-only) auto-manages the Docker Compose stack when running from an IDE.
 
 ---
 
-### <span style="color:hsl(92,80%,58%)">Spring AI 2.0.1</span>
+### <span style="color:hsl(92,80%,58%)">Spring AI 2.0.2</span>
 
 **What it is:** The Spring team's (Broadcom) abstraction layer that gives Spring applications a
 uniform interface over multiple LLM providers, embedding models, vector stores, and document
