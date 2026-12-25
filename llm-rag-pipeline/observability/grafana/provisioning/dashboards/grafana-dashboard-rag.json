@@ -33,7 +33,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "HTTP request rate (req/s)",
+      "title": "JVM heap used (bytes)",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -42,6 +42,26 @@
         "h": 8,
         "w": 12,
         "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum by (area) (jvm_memory_used_bytes{application=\"llm-rag-pipeline\"})",
+          "legendFormat": "{{area}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP request rate (req/s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
         "y": 0
       },
       "targets": [
@@ -61,8 +81,8 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 12,
-        "y": 0
+        "x": 0,
+        "y": 8
       },
       "targets": [
         {
@@ -81,33 +101,13 @@
       "gridPos": {
         "h": 8,
         "w": 12,
-        "x": 0,
+        "x": 12,
         "y": 8
       },
       "targets": [
         {
           "expr": "histogram_quantile(0.95, sum by (le) (rate(rag_retrieval_seconds_bucket{application=\"llm-rag-pipeline\"}[5m])))",
           "legendFormat": "retrieval p95"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "JVM heap used (bytes)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 8
-      },
-      "targets": [
-        {
-          "expr": "sum by (area) (jvm_memory_used_bytes{application=\"llm-rag-pipeline\"})",
-          "legendFormat": "{{area}}"
         }
       ]
     },
