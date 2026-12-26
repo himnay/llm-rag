@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant Sched as InboxScheduler
+    participant RF as DocumentReaderFactory
+    participant FIS as FileIngestionService
+
+    loop every poll-interval (default 30s), ShedLock-guarded
+        Sched->>Sched: list inbox/ (skip files newer than min-age)
+        Sched->>RF: supports(filename)?
+        alt unsupported type
+            RF-->>Sched: false
+            Sched->>Sched: move file to inbox/failed/
+        else supported type
+            RF-->>Sched: true
+            Sched->>FIS: ingestFile(file, name)
+            Note over FIS: same clean → chunk → dedup → store<br/>pipeline as the REST /lifecycle/ingest path
+            alt success
+                FIS-->>Sched: ok
+                Sched->>Sched: move file to inbox/processed/
+            else failure
+                FIS-->>Sched: error
+                Sched->>Sched: move file to inbox/failed/
+            end
+        end
+    end

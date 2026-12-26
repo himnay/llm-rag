@@ -1,0 +1,25 @@
+%%{init:{'sequence':{'wrap':true,'width':188,'actorMargin':14}}}%%
+sequenceDiagram
+    autonumber
+    actor Client
+    participant RC as RagController
+    participant Svc as GraphRAGService
+    participant Ext as GraphContextExtractor
+    participant Neo as Neo4j (full-text index + Cypher)
+    participant LLM as AnthropicLLMService
+
+    Client->>RC: POST /api/v1/rag/query {"question": "..."}
+    RC->>Svc: query(question)
+    Svc->>Ext: extractContext(question)
+    Ext->>Ext: keyword extraction (strip stop words, up to 8 terms)
+    Ext->>Neo: entitySearch full-text lookup
+    Neo-->>Ext: matching node names across all labels
+    Ext->>Neo: typed Cypher traversals (org hierarchy, management chains,<br/>project↔technology, cross-dept collaboration)
+    Neo-->>Ext: subgraph paths
+    Ext->>Ext: deduplicate & cap at maxContextNodes×3 lines
+    Ext-->>Svc: GraphContext (structured text + entity list)
+    Svc->>LLM: generate(systemPrompt + graphContext, question)
+    Note over LLM: ThinkingConfigAdaptive (extended thinking) enabled for deeper multi-hop reasoning
+    LLM-->>Svc: grounded answer
+    Svc-->>RC: RagResponse
+    RC-->>Client: {question, answer, graphContext, entities, latencyMs}

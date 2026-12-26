@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    participant App as PageIndexDocumentManager
+    participant PI as PageIndex cloud (api.pageindex.ai)
+    participant User
+    participant Ctrl as RagController
+    participant Client as PageIndexClient
+    participant LLM as Claude
+
+    Note over App,PI: Startup — upload once per document
+    App->>App: convert .txt → PDF (PDFBox)
+    App->>PI: POST /doc/ (PDF)
+    PI-->>App: doc_id
+    App->>PI: poll until tree index status = ready
+
+    Note over User,LLM: Per query
+    User->>Ctrl: POST /api/rag/chat-pageindex {"question"}
+    Ctrl->>Client: retrieve(doc_id, query)
+    Client->>PI: POST /retrieval/ {doc_id, query}
+    PI-->>Client: retrieval job id
+    loop poll until completed
+        Client->>PI: GET /retrieval/{id}/
+        PI-->>Client: status
+    end
+    PI-->>Client: retrieved_nodes[].relevant_contents[].relevant_content
+    Client-->>Ctrl: merged relevant content
+    Ctrl->>LLM: prompt(context + question)
+    LLM-->>Ctrl: answer
+    Ctrl-->>User: {answer, sources}

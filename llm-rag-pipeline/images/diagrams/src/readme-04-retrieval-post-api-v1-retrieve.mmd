@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor Client
+    participant RC as RetrievalController
+    participant RS as RetrievalService
+    participant OS as OpenSearch
+    participant Mongo as MongoDB
+
+    Client->>RC: POST /retrieve {"query":"…","topK"}
+    RC->>RS: retrieve()
+    RS->>RS: QueryTransformation (REWRITE|MULTI_QUERY|HYDE|STEP_BACK)
+    RS->>OS: SearchStrategy (vector|keyword|hybrid)
+    OS-->>RS: kNN/BM25/RRF results (vector+filters+chunkId)
+    RS->>RS: toChunk() — chunkId carried in metadata
+    RS->>Mongo: ChunkHydrationService.hydrate() findByIds(chunkIds)
+    Mongo-->>RS: full text + metadata
+    Note over RS: replaces text with Mongo's copy,<br/>falls back to OpenSearch-carried text if Mongo misses
+    RS->>RS: BusinessRuleFilter → LengthFilter
+    RS->>RS: NearDuplicateFilter (on hydrated text)
+    RS->>RS: RerankingPostProc (cross-encoder|bi-encoder|llm-pw|llm-lw|bm25|rrf)
+    RS->>RS: ScoreAwareRanker → MmrDiversityProc → toCitations()
+    RS-->>RC: RetrievalResult
+    RC-->>Client: {chunks[], citations[]}

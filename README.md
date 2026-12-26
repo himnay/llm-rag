@@ -76,41 +76,7 @@ embeds the question, fetches the nearest segments and hands them to the model wi
 <a id="architecture-at-a-glance"></a>
 ## <span style="color:hsl(85,80%,58%)">2. 🏗️ <a name="h-02-architecture-at-a-glance"><img src="images/icons/heading/README/02-architecture-at-a-glance.svg" height="36" align="middle" alt="Architecture at a glance"></a></span>
 
-```mermaid
-flowchart TB
-    User(["Client / caller"])
-
-    subgraph PIPE["llm-rag-pipeline — Vector RAG"]
-        direction TB
-        P_ING["Ingestion\nPDF/OCR · Markdown · Excel · DB rows · Tika"]
-        P_CHUNK["Chunking + Embedding\n(6 pluggable strategies)"]
-        P_STORE[("OpenSearch kNN index\n+ MongoDB chunk store\n+ PostgreSQL metadata")]
-        P_RET["Retrieval\nvector / keyword / hybrid RRF\n+ rerank + MMR"]
-        P_GEN["Generation\nChatClient (OpenAI-compatible)\nguardrails + citations"]
-        P_ING --> P_CHUNK --> P_STORE --> P_RET --> P_GEN
-    end
-
-    subgraph VLESS["llm-rag-vectorless — Vectorless RAG"]
-        direction TB
-        V_BM25["BM25Retriever\nin-memory inverted index"]
-        V_PI["PageIndexClient\ncloud tree-reasoning (opt-in)"]
-        V_GEN["Generation\nChatClient (Claude)"]
-        V_BM25 --> V_GEN
-        V_PI --> V_GEN
-    end
-
-    subgraph GRAPH["llm-rag-graph — Graph RAG"]
-        direction TB
-        G_NEO[("Neo4j knowledge graph\nCompany→Department→Team→Employee\n+ Project/Technology edges")]
-        G_EXT["GraphContextExtractor\nfull-text lookup + multi-hop Cypher traversal"]
-        G_GEN["AnthropicLLMService\nraw anthropic-java SDK + extended thinking"]
-        G_NEO --> G_EXT --> G_GEN
-    end
-
-    User -- "POST /api/v1/generate" --> PIPE
-    User -- "POST /api/rag/chat[-pageindex]" --> VLESS
-    User -- "POST /api/v1/rag/query" --> GRAPH
-```
+<img src="images/diagrams/readme-01-architecture-at-a-glance.jpg" width="1000" alt="Architecture at a glance">
 
 Each subgraph above is a **separate Maven module and a separate Spring Boot process** — there is no
 shared runtime, no shared database, and no cross-module network call. The only things they share are
@@ -124,33 +90,7 @@ The sequence diagram below shows how differently each module resolves an identic
 question — this is the clearest way to see why they are three separate services rather than one
 configurable one.
 
-```mermaid
-sequenceDiagram
-    actor U as User
-    participant Pipe as llm-rag-pipeline
-    participant OS as OpenSearch/Mongo
-    participant VLess as llm-rag-vectorless
-    participant BM25 as In-memory BM25 index
-    participant Graph as llm-rag-graph
-    participant Neo as Neo4j
-
-    U->>Pipe: "Who is on Project Gamma and what tech does it use?"
-    Pipe->>Pipe: embed query (OpenAI text-embedding-3-small)
-    Pipe->>OS: kNN / BM25 / hybrid search
-    OS-->>Pipe: top-k chunk candidates (semantically similar text)
-    Pipe->>Pipe: rerank, dedupe, build prompt
-    Pipe-->>U: answer grounded in retrieved *text chunks*
-
-    U->>VLess: same question
-    VLess->>BM25: tokenize + score every chunk (k1=1.2, b=0.75)
-    BM25-->>VLess: top-k chunks by term overlap, no embeddings involved
-    VLess-->>U: answer grounded in *keyword-matched* text
-
-    U->>Graph: same question
-    Graph->>Neo: full-text entity lookup + typed Cypher traversal
-    Neo-->>Graph: structured subgraph (Employee, Project, Technology nodes + edges)
-    Graph-->>U: answer grounded in *traversed graph facts*, not text similarity
-```
+<img src="images/diagrams/readme-02-how-the-three-retrieval-strategies-compare.jpg" width="1000" alt="How the three retrieval strategies compare answering the same question">
 
 | Module                                               | Approach                           | Storage                           | LLM usage                                                   |
 |------------------------------------------------------|------------------------------------|-----------------------------------|-------------------------------------------------------------|

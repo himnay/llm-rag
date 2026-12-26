@@ -1,0 +1,21 @@
+flowchart TB
+    Req(["HTTP Request"]) -->|"1"| RC["RagController<br/>POST /api/v1/rag/query"]
+    RC -->|"2"| Svc["GraphRAGService<br/>(Facade — orchestrates the flow)"]
+    Svc -->|"3"| Ext["GraphContextExtractor"]
+    Svc -->|"6"| LLMSvc["AnthropicLLMService<br/>claude-opus-4-8"]
+
+    subgraph EXT["GraphContextExtractor steps"]
+        direction TB
+        E1["1. Keyword extraction"]
+        E2["2. Full-text index search (entitySearch)"]
+        E3["3. Entity traversal<br/> Employees+managers · Departments+teams · Projects+technologies"]
+        E4["4. Multi-level Cypher paths<br/> Org hierarchy (4 hops) · Management chains<br/> Project↔technology paths · Cross-dept collaboration"]
+        E5["5. Deduplicate & format"]
+        E1 --> E2 --> E3 --> E4 --> E5
+    end
+    Ext -.->|"4"| EXT
+
+    EXT -->|"5"| Ctx["GraphContext<br/>(structured text + entity list)"]
+    Ctx -->|"6"| LLMSvc
+    LLMSvc -->|"7"| Gen["Injects graph context into the prompt<br/>LLM generates grounded answer"]
+    Gen -->|"8"| Resp["RagResponse { question, answer, graphContext, entities, latencyMs }"]

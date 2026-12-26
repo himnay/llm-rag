@@ -1,0 +1,27 @@
+%%{init:{'sequence':{'wrap':true,'width':188,'actorMargin':14}}}%%
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant Pipe as llm-rag-pipeline
+    participant OS as OpenSearch/Mongo
+    participant VLess as llm-rag-vectorless
+    participant BM25 as In-memory BM25 index
+    participant Graph as llm-rag-graph
+    participant Neo as Neo4j
+
+    U->>Pipe: "Who is on Project Gamma and what tech does it use?"
+    Pipe->>Pipe: embed query (OpenAI text-embedding-3-small)
+    Pipe->>OS: kNN / BM25 / hybrid search
+    OS-->>Pipe: top-k chunk candidates (semantically similar text)
+    Pipe->>Pipe: rerank, dedupe, build prompt
+    Pipe-->>U: answer grounded in retrieved text chunks
+
+    U->>VLess: same question
+    VLess->>BM25: tokenize + score every chunk (k1=1.2, b=0.75)
+    BM25-->>VLess: top-k chunks by term overlap, no embeddings involved
+    VLess-->>U: answer grounded in keyword-matched text
+
+    U->>Graph: same question
+    Graph->>Neo: full-text entity lookup + typed Cypher traversal
+    Neo-->>Graph: structured subgraph (Employee, Project, Technology nodes + edges)
+    Graph-->>U: answer grounded in traversed graph facts, not text similarity

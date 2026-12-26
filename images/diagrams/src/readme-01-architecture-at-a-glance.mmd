@@ -1,0 +1,33 @@
+flowchart TB
+    User(["Client / caller"])
+
+    subgraph PIPE["llm-rag-pipeline — Vector RAG"]
+        direction TB
+        P_ING["Ingestion<br/>PDF/OCR · Markdown · Excel · DB rows · Tika"]
+        P_CHUNK["Chunking + Embedding<br/>(6 pluggable strategies)"]
+        P_STORE[("OpenSearch kNN index<br/>+ MongoDB chunk store<br/>+ PostgreSQL metadata")]
+        P_RET["Retrieval<br/>vector / keyword / hybrid RRF<br/>+ rerank + MMR"]
+        P_GEN["Generation<br/>ChatClient (OpenAI-compatible)<br/>guardrails + citations"]
+        P_ING --> P_CHUNK --> P_STORE -->|"2"| P_RET -->|"3"| P_GEN
+    end
+
+    subgraph VLESS["llm-rag-vectorless — Vectorless RAG"]
+        direction TB
+        V_BM25["BM25Retriever<br/>in-memory inverted index"]
+        V_PI["PageIndexClient<br/>cloud tree-reasoning (opt-in)"]
+        V_GEN["Generation<br/>ChatClient (Claude)"]
+        V_BM25 -->|"2"| V_GEN
+        V_PI -->|"2"| V_GEN
+    end
+
+    subgraph GRAPH["llm-rag-graph — Graph RAG"]
+        direction TB
+        G_NEO[("Neo4j knowledge graph<br/>Company→Department→Team→Employee<br/>+ Project/Technology edges")]
+        G_EXT["GraphContextExtractor<br/>full-text lookup + multi-hop Cypher traversal"]
+        G_GEN["AnthropicLLMService<br/>raw anthropic-java SDK + extended thinking"]
+        G_NEO -->|"2"| G_EXT -->|"3"| G_GEN
+    end
+
+    User -->|"1. POST /api/v1/generate"| PIPE
+    User -->|"1. POST /api/rag/chat[-pageindex]"| VLESS
+    User -->|"1. POST /api/v1/rag/query"| GRAPH

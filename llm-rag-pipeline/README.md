@@ -39,71 +39,7 @@ Diagram: <a href="https://docs.spring.io/spring-ai/reference/api/retrieval-augme
 <a id="high-level-architecture"></a>
 ## <span style="color:hsl(240,80%,58%)"><a name="h-00-high-level-architecture"><img src="images/icons/heading/README/00-high-level-architecture.svg" height="36" align="middle" alt="High-level Architecture"></a></span>
 
-```mermaid
-flowchart TB
-    Client(["Client"])
-    Inbox["InboxScheduler\n@Scheduled poll of drop-folder\n(app.ingestion.inbox.*)\nShedLock-guarded, Redis-backed"]
-
-    subgraph API["API Layer (Spring MVC)"]
-        direction LR
-        A1["/api/v1/admin/lifecycle/*\n(ingest · upload · delete)"]
-        A2["POST /api/v1/retrieve"]
-        A3["POST /api/v1/generate\n(+ /generate/stream SSE)"]
-        A4["POST /api/v1/admin/eval/run"]
-    end
-    Sec["Spring Security\nKeycloak OAuth2 resource server + RateLimitFilter\nRequestLoggingInterceptor on every request"]
-
-    subgraph ING["INGESTION"]
-        direction TB
-        I1["FileIngestion / PdfIngestion / WikiIngestion\nDbIngestion / ExcelReader / OcrAugmentor"]
-        I2["TextNormalizer → PiiRedactor"]
-        I3["ChunkingOrchestrator\n6 strategies + optional LLM classifier (auto mode)"]
-        I4["ChunkDedupService\nSHA-256 → Redis SETNX + TTL"]
-        I5["ChunkEnricher (opt-in LLM keywords/summary)"]
-        I6["EmbeddingCacheService"]
-        I7["ChunkVectorStoreService\n1. MongoDB upsert (text+metadata)\n2. OpenSearch add (vector+filters+chunkId)"]
-        I1 --> I2 --> I3 --> I4 --> I5 --> I6 --> I7
-    end
-
-    subgraph RET["RETRIEVAL"]
-        direction TB
-        R1["QueryTransformationService\nNONE / REWRITE / MULTI_QUERY / HYDE / STEP_BACK"]
-        R2["SearchStrategy\nvector / keyword / hybrid (RRF)\n→ OpenSearch returns chunkId candidates"]
-        R3["ChunkHydrationService\nfetch full text + metadata from Mongo by chunkId"]
-        R4["PostProcessor chain\nBusinessRuleFilter → LengthFilter → NearDuplicateFilter\n→ RerankingPostProc (6 strategies) → ScoreAwareRanker → MmrDiversityProcessor"]
-        R1 --> R2 --> R3 --> R4
-    end
-
-    subgraph GEN["GENERATION"]
-        direction TB
-        Gn1["SemanticCache (in-memory query→answer)"]
-        Gn2["PromptOrchestrator → ContextBuilder → GroundingPolicy"]
-        Gn3["PromptInjectionGuard"]
-        Gn4["ContextSufficiencyJudge\nLLM-as-judge, pre-gen — skips generation if context insufficient"]
-        Gn5["ChatClient (OpenAI-compatible)"]
-        Gn6["GenerationEvaluator\nfaithfulness + relevance — RAG Triad via Spring AI eval"]
-        Gn1 --> Gn2 --> Gn3 --> Gn4 --> Gn5 --> Gn6
-    end
-
-    subgraph EVAL["EVALUATION"]
-        direction TB
-        E1["RetrievalEvaluator\nMRR / P@k / R@k / nDCG / HitRate / ContextPrecision"]
-        E2["GenerationEvaluator\nFaithfulness / Relevance (LLM)"]
-    end
-
-    Store[("MongoDB — chunk text + metadata\nOpenSearch — vector + filters + chunkId\nPostgreSQL — source content + ingestion log")]
-
-    Client --> Sec --> API
-    Inbox -.feeds.-> ING
-    A1 --> ING --> Store
-    A2 --> RET
-    Store <---> RET
-    A3 --> GEN
-    RET --> GEN
-    A4 --> EVAL
-    RET -.-> EVAL
-    GEN -.-> EVAL
-```
+<img src="images/diagrams/readme-01-high-level-architecture.jpg" width="1000" alt="High-level Architecture">
 
 ---
 
@@ -112,42 +48,7 @@ flowchart TB
 
 ### <span style="color:hsl(155,80%,58%)">Ingestion (once — build the knowledge base)</span>
 
-```mermaid
-sequenceDiagram
-    actor Client
-    participant LC as LifecycleController
-    participant Orc as IngestionOrchestrator
-    participant Norm as TextNormalizer/PiiRedactor
-    participant Chunk as ChunkingOrchestrator
-    participant Dedup as ChunkDedupService (Redis)
-    participant Enrich as ChunkEnricher (opt-in)
-    participant Embed as EmbeddingCacheService
-    participant Store as ChunkVectorStoreService
-
-    Client->>LC: POST /lifecycle/ingest
-    LC->>Orc: orchestrate()
-    Orc->>Orc: read source (PDF/Wiki/DB/Excel/…)
-    Orc->>Norm: normalize() then redact() PII
-    Norm-->>Orc: clean text
-    Orc->>Chunk: chunk()
-    Note over Chunk: DB source → whole-row (structural)<br/>auto + classifier.enabled → LLM picks<br/>fixed|recursive|token|semantic|markdown<br/>(falls back to heuristic on failure)
-    Chunk-->>Orc: chunk list
-    loop each chunk
-        Orc->>Dedup: isNewContent(chunk)?
-        Dedup-->>Orc: SHA-256 SETNX+TTL result
-        alt duplicate
-            Orc->>Orc: skip chunk
-        else new content
-            Orc->>Enrich: enrich (opt-in keywords/summary)
-            Orc->>Embed: embed(text)
-            Orc->>Store: store(chunk, vector)
-            Store->>Store: 1. MongoDB upsert (chunkId → text+metadata)
-            Store->>Store: 2. OpenSearch add() [batched] (vector+filters+chunkId)
-        end
-    end
-    Orc-->>LC: done
-    LC-->>Client: 204 No Content
-```
+<img src="images/diagrams/readme-02-ingestion-once-build-the-knowledge-base.jpg" width="1000" alt="Ingestion (once — build the knowledge base)">
 
 ### <span style="color:hsl(292,80%,58%)">Scheduled ingestion (inbox watcher — no client request)</span>
 
@@ -159,99 +60,15 @@ The scan is guarded by **ShedLock** (`@SchedulerLock`, backed by Redis via `Sche
 so when the app is scaled to multiple instances only one of them runs `scan()` at a time — without
 it, every instance would poll and ingest from the same shared folder concurrently.
 
-```mermaid
-sequenceDiagram
-    participant Sched as InboxScheduler
-    participant RF as DocumentReaderFactory
-    participant FIS as FileIngestionService
-
-    loop every poll-interval (default 30s), ShedLock-guarded
-        Sched->>Sched: list inbox/ (skip files newer than min-age)
-        Sched->>RF: supports(filename)?
-        alt unsupported type
-            RF-->>Sched: false
-            Sched->>Sched: move file to inbox/failed/
-        else supported type
-            RF-->>Sched: true
-            Sched->>FIS: ingestFile(file, name)
-            Note over FIS: same clean → chunk → dedup → store<br/>pipeline as the REST /lifecycle/ingest path
-            alt success
-                FIS-->>Sched: ok
-                Sched->>Sched: move file to inbox/processed/
-            else failure
-                FIS-->>Sched: error
-                Sched->>Sched: move file to inbox/failed/
-            end
-        end
-    end
-```
+<img src="images/diagrams/readme-03-scheduled-ingestion-inbox-watcher-no-client.jpg" width="989" alt="Scheduled ingestion (inbox watcher — no client request)">
 
 ### <span style="color:hsl(70,80%,50%)">Retrieval (`POST /api/v1/retrieve`)</span>
 
-```mermaid
-sequenceDiagram
-    actor Client
-    participant RC as RetrievalController
-    participant RS as RetrievalService
-    participant OS as OpenSearch
-    participant Mongo as MongoDB
-
-    Client->>RC: POST /retrieve {"query":"…","topK"}
-    RC->>RS: retrieve()
-    RS->>RS: QueryTransformation (REWRITE|MULTI_QUERY|HYDE|STEP_BACK)
-    RS->>OS: SearchStrategy (vector|keyword|hybrid)
-    OS-->>RS: kNN/BM25/RRF results (vector+filters+chunkId)
-    RS->>RS: toChunk() — chunkId carried in metadata
-    RS->>Mongo: ChunkHydrationService.hydrate() findByIds(chunkIds)
-    Mongo-->>RS: full text + metadata
-    Note over RS: replaces text with Mongo's copy,<br/>falls back to OpenSearch-carried text if Mongo misses
-    RS->>RS: BusinessRuleFilter → LengthFilter
-    RS->>RS: NearDuplicateFilter (on hydrated text)
-    RS->>RS: RerankingPostProc (cross-encoder|bi-encoder|llm-pw|llm-lw|bm25|rrf)
-    RS->>RS: ScoreAwareRanker → MmrDiversityProc → toCitations()
-    RS-->>RC: RetrievalResult
-    RC-->>Client: {chunks[], citations[]}
-```
+<img src="images/diagrams/readme-04-retrieval-post-api-v1-retrieve.jpg" width="1000" alt="Retrieval (POST /api/v1/retrieve)">
 
 ### <span style="color:hsl(207,80%,58%)">Generation — manual mode (default, `POST /api/v1/generate`)</span>
 
-```mermaid
-sequenceDiagram
-    actor Client
-    participant GC as GenerationController
-    participant SC as SemanticCache
-    participant PO as PromptOrchestrator
-    participant Guard as PromptInjectionGuard
-    participant Judge as ContextSufficiencyJudge
-    participant LLM as ChatClient (LLM)
-    participant Eval as GenerationEvaluator
-
-    Client->>GC: POST /generate {"query":"…"}
-    GC->>SC: get(query)
-    alt cache hit
-        SC-->>GC: cached answer
-        GC-->>Client: {answer, fromCache:true, ...}
-    else cache miss
-        GC->>PO: build(query, k)
-        PO->>PO: retrieve chunks, build context, apply grounding rules
-        PO-->>GC: context
-        GC->>Guard: filter(chunks) — remove malicious context
-        Guard-->>GC: safe chunks
-        GC->>Judge: isSufficient(query, context)
-        Note over Judge: structured-output LLM-as-judge → SufficiencyVerdict
-        alt INSUFFICIENT
-            Judge-->>GC: INSUFFICIENT
-            GC-->>Client: canned "insufficient context" response, no LLM call
-        else SUFFICIENT
-            Judge-->>GC: SUFFICIENT
-            GC->>LLM: prompt().system().user().advisors(SafeGuardAdvisor if enabled)
-            LLM-->>GC: generated answer
-            GC->>Eval: isFaithful(answer, context) (opt-in)
-            GC->>SC: put(query, answer)
-            GC-->>Client: {answer, citations[], faithful, fromCache:false, insufficientContext:false}
-        end
-    end
-```
+<img src="images/diagrams/readme-05-generation-manual-mode-default-post-api-v1.jpg" width="1000" alt="Generation — manual mode (default, POST /api/v1/generate)">
 
 ### <span style="color:hsl(345,80%,58%)">Generation — advisor mode (`app.generation.mode=advisor`)</span>
 
@@ -259,28 +76,7 @@ Delegates retrieval, augmentation, and generation to Spring AI's modular RAG adv
 simpler than manual mode (no custom post-processing chain), but now tracks real citations, unlike
 the previous `QuestionAnswerAdvisor`-based version which always returned an empty `citations[]`.
 
-```mermaid
-sequenceDiagram
-    actor Client
-    participant GC as GenerationController
-    participant Adv as RetrievalAugmentationAdvisor
-    participant Ret as VectorStoreDocumentRetriever
-    participant LLM as ChatClient
-
-    Client->>GC: POST /generate
-    GC->>Adv: prompt().user(query)
-    Adv->>Ret: retrieve(query)
-    Ret->>Ret: similaritySearch
-    Ret-->>Adv: documents
-    Adv->>Adv: documents → context["rag_document_context"]
-    Adv->>Adv: ContextualQueryAugmenter.augment() (+ SafeGuardAdvisor if enabled)
-    Adv->>LLM: generate
-    LLM-->>Adv: answer
-    Adv-->>GC: answer + context
-    GC->>GC: toCitations(documents from context)
-    GC->>GC: SemanticCache.put(query, answer)
-    GC-->>Client: {answer, citations[] (now populated), faithful=null, fromCache, insufficientContext=false}
-```
+<img src="images/diagrams/readme-06-generation-advisor-mode-app-generation-mode.jpg" width="1000" alt="Generation — advisor mode (app.generation.mode=advisor)">
 
 ---
 

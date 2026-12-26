@@ -1,0 +1,42 @@
+flowchart TB
+    TC["TechCorp (Company)"]
+    Eng["Engineering (Department)"]
+    Prod["Product (Department)"]
+    DS["Data Science (Department)"]
+
+    TC --> Eng
+    TC --> Prod
+    TC --> DS
+
+    Eng -. COLLABORATES_WITH .-> DS
+    Eng -. COLLABORATES_WITH .-> Prod
+    Prod -. COLLABORATES_WITH .-> Eng
+    Prod -. COLLABORATES_WITH .-> DS
+    DS -. COLLABORATES_WITH .-> Eng
+
+    Eng --> BT["Backend Team"]
+    Eng --> PT["Platform Team"]
+    BT --> Alice["Alice Chen (Principal Engineer)"]
+    BT --> Bob["Bob Martinez (Senior Engineer)"]
+    PT --> Frank["Frank Kim (Platform Engineer)"]
+    PT --> James["James Wright (Staff Engineer)"]
+    Bob -. REPORTS_TO .-> Alice
+    Alice -. REPORTS_TO .-> James
+    Frank -. REPORTS_TO .-> James
+
+    Prod --> FT["Frontend Team"]
+    Prod --> PM["Product Management"]
+    FT --> Charlie["Charlie Wang (Tech Lead)"]
+    FT --> Diana["Diana Patel (Senior Frontend)"]
+    PM --> Eve["Eve Johnson (VP of Product)"]
+    PM --> Isabel["Isabel Torres (Senior PM)"]
+    Diana -. REPORTS_TO .-> Charlie
+    Charlie -. REPORTS_TO .-> Alice
+    Isabel -. REPORTS_TO .-> Eve
+
+    DS --> MLE["ML Engineering"]
+    DS --> DP["Data Platform"]
+    MLE --> Grace["Grace Liu (ML Engineer)"]
+    DP --> Henry["Henry Brown (Data Scientist)"]
+    Grace -. REPORTS_TO .-> Eve
+    Henry -. REPORTS_TO .-> Grace

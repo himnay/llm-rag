@@ -1,0 +1,63 @@
+flowchart TB
+    Client(["Client"])
+    Inbox["InboxScheduler<br/>@Scheduled poll of drop-folder<br/>(app.ingestion.inbox.*)<br/>ShedLock-guarded, Redis-backed"]
+
+    subgraph API["API Layer (Spring MVC)"]
+        direction LR
+        A1["/api/v1/admin/lifecycle/*<br/>(ingest · upload · delete)"]
+        A2["POST /api/v1/retrieve"]
+        A3["POST /api/v1/generate<br/>(+ /generate/stream SSE)"]
+        A4["POST /api/v1/admin/eval/run"]
+    end
+    Sec["Spring Security<br/>Keycloak OAuth2 resource server + RateLimitFilter<br/>RequestLoggingInterceptor on every request"]
+
+    subgraph ING["INGESTION"]
+        direction TB
+        I1["FileIngestion / PdfIngestion / WikiIngestion<br/>DbIngestion / ExcelReader / OcrAugmentor"]
+        I2["TextNormalizer → PiiRedactor"]
+        I3["ChunkingOrchestrator<br/>6 strategies + optional LLM classifier (auto mode)"]
+        I4["ChunkDedupService<br/>SHA-256 → Redis SETNX + TTL"]
+        I5["ChunkEnricher (opt-in LLM keywords/summary)"]
+        I6["EmbeddingCacheService"]
+        I7["ChunkVectorStoreService<br/>1. MongoDB upsert (text+metadata)<br/>2. OpenSearch add (vector+filters+chunkId)"]
+        I1 -->|"4"| I2 -->|"5"| I3 -->|"6"| I4 -->|"7"| I5 -->|"8"| I6 -->|"9"| I7
+    end
+
+    subgraph RET["RETRIEVAL"]
+        direction TB
+        R1["QueryTransformationService<br/>NONE / REWRITE / MULTI_QUERY / HYDE / STEP_BACK"]
+        R2["SearchStrategy<br/>vector / keyword / hybrid (RRF)<br/>→ OpenSearch returns chunkId candidates"]
+        R3["ChunkHydrationService<br/>fetch full text + metadata from Mongo by chunkId"]
+        R4["PostProcessor chain<br/>BusinessRuleFilter → LengthFilter → NearDuplicateFilter<br/>→ RerankingPostProc (6 strategies) → ScoreAwareRanker → MmrDiversityProcessor"]
+        R1 -->|"4"| R2 -->|"5"| R3 -->|"6"| R4
+    end
+
+    subgraph GEN["GENERATION"]
+        direction LR
+        Gn1["SemanticCache (in-memory query→answer)"]
+        Gn2["PromptOrchestrator → ContextBuilder → GroundingPolicy"]
+        Gn3["PromptInjectionGuard"]
+        Gn4["ContextSufficiencyJudge<br/>LLM-as-judge, pre-gen — skips generation if context insufficient"]
+        Gn5["ChatClient (OpenAI-compatible)"]
+        Gn6["GenerationEvaluator<br/>faithfulness + relevance — RAG Triad via Spring AI eval"]
+        Gn1 -->|"4"| Gn2 -->|"5"| Gn3 -->|"6"| Gn4 -->|"7"| Gn5 -->|"8"| Gn6
+    end
+
+    subgraph EVAL["EVALUATION"]
+        direction TB
+        E1["RetrievalEvaluator<br/>MRR / P@k / R@k / nDCG / HitRate / ContextPrecision"]
+        E2["GenerationEvaluator<br/>Faithfulness / Relevance (LLM)"]
+    end
+
+    Store[("MongoDB — chunk text + metadata<br/>OpenSearch — vector + filters + chunkId<br/>PostgreSQL — source content + ingestion log")]
+
+    Client -->|"1"| Sec -->|"2"| API
+    Inbox -.->|"feeds"| ING
+    A1 -->|"3"| ING -->|"10"| Store
+    A2 -->|"3"| RET
+    RET <--> Store
+    A3 -->|"3"| GEN
+    RET --> GEN
+    A4 -->|"3"| EVAL
+    RET -.-> EVAL
+    GEN -.-> EVAL

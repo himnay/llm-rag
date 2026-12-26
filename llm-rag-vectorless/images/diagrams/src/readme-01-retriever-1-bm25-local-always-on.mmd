@@ -1,0 +1,6 @@
+flowchart TD
+    Q(["Query"]) -->|"1"| Tok["Tokenise<br/>(lowercase, strip punctuation,<br/>remove stop words)"]
+    Tok -->|"2"| Score["BM25 score every chunk<br/>(k1=1.2, b=0.75)"]
+    Score -->|"3"| Topk["Top-k chunks<br/>(default 5)"]
+    Topk -->|"4"| Prompt["Claude prompt<br/>(context + question)"]
+    Prompt -->|"5"| Ans(["Answer"])

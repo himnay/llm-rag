@@ -54,57 +54,11 @@ Employee -[:WORKS_ON]-> Project <-[:WORKS_ON]- Employee -[:REPORTS_TO*]-> Eve
 <a id="architecture"></a>
 ## <span style="color:hsl(28,80%,58%)"><a name="h-00-architecture"><img src="images/icons/heading/README/00-architecture.svg" height="36" align="middle" alt="Architecture"></a></span>
 
-```mermaid
-flowchart TB
-    Req(["HTTP Request"]) --> RC["RagController\nPOST /api/v1/rag/query"]
-    RC --> Svc["GraphRAGService\n(Facade — orchestrates the flow)"]
-    Svc --> Ext["GraphContextExtractor"]
-    Svc --> LLMSvc["AnthropicLLMService\nclaude-opus-4-8"]
-
-    subgraph EXT["GraphContextExtractor steps"]
-        direction TB
-        E1["1. Keyword extraction"]
-        E2["2. Full-text index search (entitySearch)"]
-        E3["3. Entity traversal\n Employees+managers · Departments+teams · Projects+technologies"]
-        E4["4. Multi-level Cypher paths\n Org hierarchy (4 hops) · Management chains\n Project↔technology paths · Cross-dept collaboration"]
-        E5["5. Deduplicate & format"]
-        E1 --> E2 --> E3 --> E4 --> E5
-    end
-    Ext -.-> EXT
-
-    EXT --> Ctx["GraphContext\n(structured text + entity list)"]
-    Ctx --> LLMSvc
-    LLMSvc --> Gen["Injects graph context into the prompt\nLLM generates grounded answer"]
-    Gen --> Resp["RagResponse { question, answer, graphContext, entities, latencyMs }"]
-```
+<img src="images/diagrams/readme-01-architecture.jpg" width="494" alt="Architecture">
 
 ### <span style="color:hsl(166,80%,58%)">Query sequence (`POST /api/v1/rag/query`)</span>
 
-```mermaid
-sequenceDiagram
-    actor Client
-    participant RC as RagController
-    participant Svc as GraphRAGService
-    participant Ext as GraphContextExtractor
-    participant Neo as Neo4j (full-text index + Cypher)
-    participant LLM as AnthropicLLMService
-
-    Client->>RC: POST /api/v1/rag/query {"question": "..."}
-    RC->>Svc: query(question)
-    Svc->>Ext: extractContext(question)
-    Ext->>Ext: keyword extraction (strip stop words, up to 8 terms)
-    Ext->>Neo: entitySearch full-text lookup
-    Neo-->>Ext: matching node names across all labels
-    Ext->>Neo: typed Cypher traversals (org hierarchy, management chains,\nproject↔technology, cross-dept collaboration)
-    Neo-->>Ext: subgraph paths
-    Ext->>Ext: deduplicate & cap at maxContextNodes×3 lines
-    Ext-->>Svc: GraphContext (structured text + entity list)
-    Svc->>LLM: generate(systemPrompt + graphContext, question)
-    Note over LLM: ThinkingConfigAdaptive (extended thinking)<br/>enabled for deeper multi-hop reasoning
-    LLM-->>Svc: grounded answer
-    Svc-->>RC: RagResponse
-    RC-->>Client: {question, answer, graphContext, entities, latencyMs}
-```
+<img src="images/diagrams/readme-02-query-sequence-post-api-v1-rag-query.jpg" width="1000" alt="Query sequence (POST /api/v1/rag/query)">
 
 ---
 
@@ -113,50 +67,7 @@ sequenceDiagram
 
 The seeder (`GraphDataSeeder`) builds a realistic 4-level corporate hierarchy on startup.
 
-```mermaid
-flowchart TB
-    TC["TechCorp (Company)"]
-    Eng["Engineering (Department)"]
-    Prod["Product (Department)"]
-    DS["Data Science (Department)"]
-
-    TC --> Eng
-    TC --> Prod
-    TC --> DS
-
-    Eng -. COLLABORATES_WITH .-> DS
-    Eng -. COLLABORATES_WITH .-> Prod
-    Prod -. COLLABORATES_WITH .-> Eng
-    Prod -. COLLABORATES_WITH .-> DS
-    DS -. COLLABORATES_WITH .-> Eng
-
-    Eng --> BT["Backend Team"]
-    Eng --> PT["Platform Team"]
-    BT --> Alice["Alice Chen (Principal Engineer)"]
-    BT --> Bob["Bob Martinez (Senior Engineer)"]
-    PT --> Frank["Frank Kim (Platform Engineer)"]
-    PT --> James["James Wright (Staff Engineer)"]
-    Bob -. REPORTS_TO .-> Alice
-    Alice -. REPORTS_TO .-> James
-    Frank -. REPORTS_TO .-> James
-
-    Prod --> FT["Frontend Team"]
-    Prod --> PM["Product Management"]
-    FT --> Charlie["Charlie Wang (Tech Lead)"]
-    FT --> Diana["Diana Patel (Senior Frontend)"]
-    PM --> Eve["Eve Johnson (VP of Product)"]
-    PM --> Isabel["Isabel Torres (Senior PM)"]
-    Diana -. REPORTS_TO .-> Charlie
-    Charlie -. REPORTS_TO .-> Alice
-    Isabel -. REPORTS_TO .-> Eve
-
-    DS --> MLE["ML Engineering"]
-    DS --> DP["Data Platform"]
-    MLE --> Grace["Grace Liu (ML Engineer)"]
-    DP --> Henry["Henry Brown (Data Scientist)"]
-    Grace -. REPORTS_TO .-> Eve
-    Henry -. REPORTS_TO .-> Grace
-```
+<img src="images/diagrams/readme-03-knowledge-graph-techcorp.jpg" width="1000" alt="Knowledge Graph — TechCorp">
 
 ### <span style="color:hsl(81,80%,58%)">Projects (cross-cutting)</span>
 

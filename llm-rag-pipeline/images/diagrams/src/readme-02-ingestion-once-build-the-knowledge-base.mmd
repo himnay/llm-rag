@@ -1,0 +1,36 @@
+%%{init:{'sequence':{'wrap':true,'width':188,'actorMargin':14}}}%%
+sequenceDiagram
+    autonumber
+    actor Client
+    participant LC as LifecycleController
+    participant Orc as IngestionOrchestrator
+    participant Norm as TextNormalizer/PiiRedactor
+    participant Chunk as ChunkingOrchestrator
+    participant Dedup as ChunkDedupService (Redis)
+    participant Enrich as ChunkEnricher (opt-in)
+    participant Embed as EmbeddingCacheService
+    participant Store as ChunkVectorStoreService
+
+    Client->>LC: POST /lifecycle/ingest
+    LC->>Orc: orchestrate()
+    Orc->>Orc: read source (PDF/Wiki/DB/Excel/…)
+    Orc->>Norm: normalize() then redact() PII
+    Norm-->>Orc: clean text
+    Orc->>Chunk: chunk()
+    Note over Chunk: DB source → whole-row (structural) auto + classifier.enabled → LLM picks fixed|recursive|token|semantic|markdown (falls back to heuristic on failure)
+    Chunk-->>Orc: chunk list
+    loop each chunk
+        Orc->>Dedup: isNewContent(chunk)?
+        Dedup-->>Orc: SHA-256 SETNX+TTL result
+        alt duplicate
+            Orc->>Orc: skip chunk
+        else new content
+            Orc->>Enrich: enrich (opt-in keywords/summary)
+            Orc->>Embed: embed(text)
+            Orc->>Store: store(chunk, vector)
+            Store->>Store: 1. MongoDB upsert (chunkId → text+metadata)
+            Store->>Store: 2. OpenSearch add() [batched] (vector+filters+chunkId)
+        end
+    end
+    Orc-->>LC: done
+    LC-->>Client: 204 No Content

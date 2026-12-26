@@ -1,0 +1,22 @@
+%%{init:{'sequence':{'wrap':true,'width':272,'actorMargin':20}}}%%
+sequenceDiagram
+    autonumber
+    actor Client
+    participant GC as GenerationController
+    participant Adv as RetrievalAugmentationAdvisor
+    participant Ret as VectorStoreDocumentRetriever
+    participant LLM as ChatClient
+
+    Client->>GC: POST /generate
+    GC->>Adv: prompt().user(query)
+    Adv->>Ret: retrieve(query)
+    Ret->>Ret: similaritySearch
+    Ret-->>Adv: documents
+    Adv->>Adv: documents → context["rag_document_context"]
+    Adv->>Adv: ContextualQueryAugmenter.augment() (+ SafeGuardAdvisor if enabled)
+    Adv->>LLM: generate
+    LLM-->>Adv: answer
+    Adv-->>GC: answer + context
+    GC->>GC: toCitations(documents from context)
+    GC->>GC: SemanticCache.put(query, answer)
+    GC-->>Client: {answer, citations[] (now populated), faithful=null, fromCache, insufficientContext=false}

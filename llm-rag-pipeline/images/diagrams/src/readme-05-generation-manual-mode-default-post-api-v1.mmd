@@ -1,0 +1,37 @@
+%%{init:{'sequence':{'wrap':true,'width':188,'actorMargin':14}}}%%
+sequenceDiagram
+    autonumber
+    actor Client
+    participant GC as GenerationController
+    participant SC as SemanticCache
+    participant PO as PromptOrchestrator
+    participant Guard as PromptInjectionGuard
+    participant Judge as ContextSufficiencyJudge
+    participant LLM as ChatClient (LLM)
+    participant Eval as GenerationEvaluator
+
+    Client->>GC: POST /generate {"query":"…"}
+    GC->>SC: get(query)
+    alt cache hit
+        SC-->>GC: cached answer
+        GC-->>Client: {answer, fromCache:true, ...}
+    else cache miss
+        GC->>PO: build(query, k)
+        PO->>PO: retrieve chunks, build context, apply grounding rules
+        PO-->>GC: context
+        GC->>Guard: filter(chunks) — remove malicious context
+        Guard-->>GC: safe chunks
+        GC->>Judge: isSufficient(query, context)
+        Note over Judge: structured-output LLM-as-judge → SufficiencyVerdict
+        alt INSUFFICIENT
+            Judge-->>GC: INSUFFICIENT
+            GC-->>Client: canned "insufficient context" response, no LLM call
+        else SUFFICIENT
+            Judge-->>GC: SUFFICIENT
+            GC->>LLM: prompt().system().user().advisors(SafeGuardAdvisor if enabled)
+            LLM-->>GC: generated answer
+            GC->>Eval: isFaithful(answer, context) (opt-in)
+            GC->>SC: put(query, answer)
+            GC-->>Client: {answer, citations[], faithful, fromCache:false, insufficientContext:false}
+        end
+    end
