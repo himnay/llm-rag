@@ -1,19 +1,17 @@
- _      _      __  __  __   __          _               _                   ____      _      ____
-| |    | |    |  \/  | \ \ / /___  ___| |_ ___  _ __  | |    ___  ___ ___  |  _ \    / \    / ___|
-| |    | |    | |\/| |  \ V / _ \/ __| __/ _ \| '__| | |   / _ \/ __/ __|  | |_) |  / _ \  | |  _
-| |___ | |___ | |  | |   | |  __/ (__| || (_) | |    | |__|  __/\__ \__ \  |  _ <  / ___ \ | |_| |
-|_____||_____||_|  |_|   |_|\___|\___|\__\___/|_|    |_____\___||___/___/  |_| \_\/_/   \_\ \____|
+${AnsiColor.226} _      _      __  __  __   __          _               _                   ____      _      ____
+${AnsiColor.220}| |    | |    |  \/  | \ \ / /___  ___| |_ ___  _ __  | |    ___  ___ ___  |  _ \    / \    / ___|
+${AnsiColor.214}| |    | |    | |\/| |  \ V / _ \/ __| __/ _ \| '__| | |   / _ \/ __/ __|  | |_) |  / _ \  | |  _
+${AnsiColor.208}| |___ | |___ | |  | |   | |  __/ (__| || (_) | |    | |__|  __/\__ \__ \  |  _ <  / ___ \ | |_| |
+${AnsiColor.203}|_____||_____||_|  |_|   |_|\___|\___|\__\___/|_|    |_____\___||___/___/  |_| \_\/_/   \_\ \____|
+${AnsiColor.DEFAULT}
+${AnsiColor.GREEN} :: llm-rag-vectorless ::${AnsiColor.DEFAULT} (v0.0.1-SNAPSHOT)
+${AnsiColor.GREEN} :: Spring Boot ::${AnsiColor.DEFAULT}        (${spring-boot.version})
+${AnsiColor.GREEN} :: Java ::${AnsiColor.DEFAULT}               (${java.version})
+${AnsiColor.GREEN} :: Port ::${AnsiColor.DEFAULT}               ${server.port:8080}
+${AnsiColor.GREEN} :: Spring AI ::${AnsiColor.DEFAULT}          ${app.metadata.spring-ai-version}
+${AnsiColor.GREEN} :: AI Provider ::${AnsiColor.DEFAULT}        ${app.metadata.ai-provider}
+${AnsiColor.GREEN} :: RAG Strategy ::${AnsiColor.DEFAULT}       ${app.metadata.rag-strategy}
+${AnsiColor.GREEN} :: Profile ::${AnsiColor.DEFAULT}            ${spring.profiles.active:default}
 
-LLM Vectorless RAG — Vector-Free Document Intelligence
-
-:: Project Metadata ::
-- Project Name      : ${app.metadata.project-name}
-- Description       : ${app.metadata.description}
-- Group Id          : ${app.metadata.group-id}
-- Artifact Id       : ${app.metadata.artifact-id}
-- Project Version   : ${app.metadata.project-version}
-- Spring Boot       : ${spring-boot.version}
-- Spring AI         : ${app.metadata.spring-ai-version}
-- Java Version      : ${java.version}
-- AI Provider       : ${app.metadata.ai-provider}
-- RAG Strategy      : ${app.metadata.rag-strategy}
+ LLM Vectorless RAG — Vector-Free Document Intelligence
+ ${app.metadata.description}
