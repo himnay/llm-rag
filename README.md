@@ -422,7 +422,7 @@ of the index during development.
 
 ---
 
-### <span style="color:hsl(145,80%,58%)">PostgreSQL 18</span>
+### <span style="color:hsl(145,80%,58%)">PostgreSQL 19</span>
 
 **What it is:** The leading open-source relational database.
 
@@ -780,7 +780,7 @@ as the code evolves.
 YAML file.
 
 **How it's used here:** One `docker-compose.yml` at the repository root holds the infrastructure
-for all three modules, except PostgreSQL 19 on 5432 (`docker-compose.postgres.yml`, shared by all my projects): OpenSearch 3.8 on 9200 with OpenSearch
+for all three modules, except PostgreSQL 19 on 5432, which is installed on the machine itself and shared by all my projects: OpenSearch 3.8 on 9200 with OpenSearch
 Dashboards on 5601, MongoDB 8 on 27017 with Mongo Express on 8082, Redis 8 on 6379 with
 RedisInsight on 5540, and Neo4j 2026.09 (APOC enabled) on 7474/7687. The applications themselves
 run from Maven or the IDE (`llm-rag-pipeline` on 8081, `llm-rag-graph` and `llm-rag-vectorless`

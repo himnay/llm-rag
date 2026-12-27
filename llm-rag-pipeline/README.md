@@ -8,7 +8,7 @@ A production-grade **Retrieval-Augmented Generation** backend built with Spring 
 - **Retrieval** — ranking the most relevant chunks
 - **Generation** — assembling a grounded LLM answer with citations, semantic caching, and prompt-injection defence
 
-> **Stack**: Spring Boot 4.1 · Spring AI 2.0.1 · Java 27 · OpenAI · OpenSearch 3.8 · MongoDB 8 · Redis 8 · PostgreSQL 18+
+> **Stack**: Spring Boot 4.1 · Spring AI 2.0.1 · Java 27 · OpenAI · OpenSearch 3.8 · MongoDB 8 · Redis 8 · PostgreSQL 19
 
 Chunks are dual-written at ingestion: **OpenSearch** holds the vector + filter fields + `chunkId`
 (search index only), **MongoDB** holds the full chunk text + descriptive metadata keyed by
@@ -520,7 +520,6 @@ project's dual-store architecture).
 ### <span style="color:hsl(77,80%,58%)">1 — Start infrastructure</span>
 
 ```bash
-docker compose -f docker-compose.postgres.yml up -d --wait   # :5432
 docker compose up -d
 # OpenSearch :9200 · OpenSearch Dashboards :5601
 # MongoDB :27017 · Mongo Express :8082 · Redis :6379
