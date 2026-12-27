@@ -7,6 +7,7 @@ This service ships a full observability stack mirroring `llm-gateway`:
 ## <span style="color:hsl(168,80%,58%)">1. <a name="h-01-start-the-stack"><img src="images/icons/heading/PROMETHEUS_GRAFANA_SETUP/01-start-the-stack.svg" height="36" align="middle" alt="Start the stack"></a></span>
 
 ```bash
+docker compose -f docker-compose.postgres.yml up -d --wait
 docker compose up -d
 ```
 

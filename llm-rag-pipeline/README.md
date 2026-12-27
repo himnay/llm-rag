@@ -520,8 +520,9 @@ project's dual-store architecture).
 ### <span style="color:hsl(77,80%,58%)">1 — Start infrastructure</span>
 
 ```bash
+docker compose -f docker-compose.postgres.yml up -d --wait   # :5432
 docker compose up -d
-# Postgres :5432 · OpenSearch :9200 · OpenSearch Dashboards :5601
+# OpenSearch :9200 · OpenSearch Dashboards :5601
 # MongoDB :27017 · Mongo Express :8082 · Redis :6379
 ```
 
@@ -709,7 +710,7 @@ Test infrastructure:
 ```
 llm-rag-pipeline/
 ├── pom.xml
-├── docker-compose.yml               # Postgres, OpenSearch, observability stack
+├── docker-compose.yml               # OpenSearch, observability stack
 ├── observability/                   # Grafana dashboards, Prometheus config, Loki, Tempo
 └── src/main/java/com/org/
     ├── controller/                  # REST controllers
