@@ -2,10 +2,17 @@
 
 Two vectorless retrieval approaches backed by Claude for generation — no embeddings, no vector databases, no GPU.
 
+<img src="images/tables/README/llm-vectorless-rag.webp" width="700" alt="Table: LLM Vectorless RAG (BM25, PageIndex)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: LLM Vectorless RAG -->
 | Retriever | Endpoint                       | How it works                                   |
 |-----------|--------------------------------|------------------------------------------------|
 | BM25      | `POST /api/rag/chat`           | In-process keyword ranking — always available  |
 | PageIndex | `POST /api/rag/chat-pageindex` | Cloud tree-reasoning — enabled with an API key |
+
+</details>
 
 ---
 
@@ -228,6 +235,11 @@ curl -s -X POST http://localhost:8080/api/rag/chat-pageindex \
 <a id="bm25-vs-pageindex"></a>
 ## <span style="color:hsl(34,80%,58%)"><a name="h-00-bm25-vs-pageindex"><img src="images/icons/heading/README/00-bm25-vs-pageindex.svg" height="36" align="middle" alt="BM25 vs PageIndex"></a></span>
 
+<img src="images/tables/README/bm25-vs-pageindex.webp" width="700" alt="Table: BM25 vs PageIndex (Infrastructure, Startup, Query latency, Retrieval method, Semantic understanding, Best for, Accuracy benchmark, Cost)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: BM25 vs PageIndex -->
 |                            | BM25                            | PageIndex                             |
 |----------------------------|---------------------------------|---------------------------------------|
 | **Infrastructure**         | None — pure in-memory           | PageIndex cloud API                   |
@@ -238,6 +250,8 @@ curl -s -X POST http://localhost:8080/api/rag/chat-pageindex \
 | **Best for**               | Keyword-heavy technical queries | Complex questions, long documents     |
 | **Accuracy benchmark**     | —                               | 98.7% on FinanceBench                 |
 | **Cost**                   | Free                            | PageIndex API credits                 |
+
+</details>
 
 Sources:
 

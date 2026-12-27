@@ -83,6 +83,11 @@ the previous `QuestionAnswerAdvisor`-based version which always returned an empt
 <a id="package-map-comorg"></a>
 ## <span style="color:hsl(122,80%,58%)"><a name="h-00-package-map-com-org"><img src="images/icons/heading/README/00-package-map-com-org.svg" height="36" align="middle" alt="Package Map (com.org.)"></a></span>
 
+<img src="images/tables/README/package-map-com-org.webp" width="671" alt="Table: Package Map (com.org.) (controller/, ingestion/, ingestion/reader/, ingestion/ocr/, ingestion/excel/, ingestion/inbox/, chunking/strategy/, chunking/, enrichment/, mongo/, vectorstore/, retrieval/, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Package Map (com.org.) -->
 | Package                  | Key classes                                                                                                                                                                                                      | Responsibility                                                                                                                                     |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `controller/`            | `RetrievalController`, `GenerationController`, `LifecycleController`, `EvaluationController`                                                                                                                     | REST endpoints                                                                                                                                     |
@@ -112,11 +117,18 @@ the previous `QuestionAnswerAdvisor`-based version which always returned an empt
 | `config/`                | `ChatClientConfig`, `ObservabilityConfig`, `StartupValidator`, `SchedulerLockConfig`, `VectorStoreWriteConfig`                                                                                                   | Bean wiring (incl. opt-in `SafeGuardAdvisor` on the shared `ChatClient`) + validation + ShedLock Redis lock provider + embedding batching strategy |
 | `web/`                   | `GlobalExceptionHandler`, `ApiError`, `RequestIdFilter`, `RequestLoggingInterceptor`, `WebConfig`                                                                                                                | Structured error responses + request-ID correlation + cross-cutting request/response logging (no per-controller boilerplate)                       |
 
+</details>
+
 ---
 
 <a id="rest-api"></a>
 ## <span style="color:hsl(260,80%,58%)"><a name="h-00-rest-api"><img src="images/icons/heading/README/00-rest-api.svg" height="36" align="middle" alt="REST API"></a></span>
 
+<img src="images/tables/README/rest-api.webp" width="860" alt="Table: REST API (POST, POST, POST, POST, POST, DELETE, DELETE, POST, POST, GET, GET)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: REST API -->
 | Method   | Path                                 | Auth | Description                                                 |
 |----------|--------------------------------------|------|-------------------------------------------------------------|
 | `POST`   | `/api/v1/retrieve`                   | key  | Retrieve ranked chunks + citations for a query              |
@@ -130,6 +142,8 @@ the previous `QuestionAnswerAdvisor`-based version which always returned an empt
 | `POST`   | `/api/v1/admin/eval/run/generation`  | key  | Generation-quality evaluation (faithfulness + relevance)    |
 | `GET`    | `/actuator/health`                   | open | Liveness / readiness probes                                 |
 | `GET`    | `/actuator/prometheus`               | open | Micrometer metrics scrape                                   |
+
+</details>
 
 ---
 
@@ -331,6 +345,11 @@ they reach the prompt. Both can be active at once. It's wired as a `defaultAdvis
 
 Before retrieval, the raw query can be rewritten to improve recall. Controlled by `app.retrieval.query-transform.mode`:
 
+<img src="images/tables/README/query-transformation-modes.webp" width="860" alt="Table: Query Transformation Modes (NONE, REWRITE, MULTI_QUERY, HYDE, STEP_BACK)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Query Transformation Modes -->
 | Mode          | Class                         | Mechanism                                                                                                                                                                                                      | Best for                                               |
 |---------------|-------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
 | `NONE`        | —                             | Query passed through unchanged                                                                                                                                                                                 | Fast lookups, exact keyword queries                    |
@@ -338,6 +357,8 @@ Before retrieval, the raw query can be rewritten to improve recall. Controlled b
 | `MULTI_QUERY` | `MultiQueryExpanderImpl`      | Delegates to Spring AI's `MultiQueryExpander` — LLM generates N alternative phrasings (default 3, always includes the original); requires an *exact* line-count match or falls back to the original query only | Broad topics where one phrasing misses relevant chunks |
 | `HYDE`        | `HydeQueryTransformer`        | Custom (no Spring AI equivalent) — LLM generates a *hypothetical* answer passage; that passage's embedding is used as the retrieval key (not the query itself)                                                 | Sparse corpora, highly technical questions             |
 | `STEP_BACK`   | `StepBackQueryTransformer`    | Custom (no Spring AI equivalent) — LLM reformulates the query at a higher abstraction level before retrieving                                                                                                  | Multi-hop or overly specific queries                   |
+
+</details>
 
 Both `search.mode` and `query-transform.mode` above are normally static config. Set
 `app.retrieval.classifier.enabled=true` to have `RetrievalStrategyClassifier` decide both together,
@@ -380,6 +401,11 @@ dual-writes Mongo and OpenSearch.
 
 Six `ChunkingStrategy` implementations, selected via `app.chunking.strategy`:
 
+<img src="images/tables/README/six-chunkingstrategy-implementations-selected-via.webp" width="860" alt="Table: Six ChunkingStrategy implementations, selected via app.chunking.strategy (FixedSizeChunkingStrategy, RecursiveChunkingStrategy, TokenChunkingStrategy, SemanticChunkingStrategy, MarkdownSectionChunkingStrategy, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Six ChunkingStrategy implementations, selected via app.chunking.strategy -->
 | Strategy                          | Config value | Split logic                                                                                                     | Ideal content                                            |
 |-----------------------------------|--------------|-----------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
 | `FixedSizeChunkingStrategy`       | `fixed`      | Splits at character boundary every `max-chars` with `overlap` carry-over                                        | Simple text with uniform density                         |
@@ -388,6 +414,8 @@ Six `ChunkingStrategy` implementations, selected via `app.chunking.strategy`:
 | `SemanticChunkingStrategy`        | `semantic`   | Embeds each sentence; splits where cosine similarity drops below `threshold`; merges similar adjacent sentences | Long-form content where topic boundaries matter          |
 | `MarkdownSectionChunkingStrategy` | `markdown`   | Splits on `#`/`##`/`###` headings; each section is one chunk                                                    | Structured documentation, wikis                          |
 | `LlmChunkingStrategy`             | `llm`        | LLM identifies natural segment boundaries; most accurate, highest cost                                          | Complex specs, mixed-format documents                    |
+
+</details>
 
 `auto` picks `markdown` for `.md` sources, `token` for database rows, and `recursive` for everything else.
 
@@ -399,6 +427,11 @@ Six `ChunkingStrategy` implementations, selected via `app.chunking.strategy`:
 A second-stage reranker re-scores candidates after first-stage retrieval. Controlled by
 `app.retrieval.rerank.strategy` (requires `rerank.enabled: true`):
 
+<img src="images/tables/README/reranking-strategies.webp" width="860" alt="Table: Reranking Strategies (cross-encoder, bi-encoder, llm-pointwise, llm-listwise, bm25, rrf)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Reranking Strategies -->
 | Strategy        | `isCostly()` | Mechanism                                                                                                                | Latency  | Best for                                                  |
 |-----------------|--------------|--------------------------------------------------------------------------------------------------------------------------|----------|-----------------------------------------------------------|
 | `cross-encoder` | `true`       | Jointly encodes (query, chunk) via a cross-encoder model; most accurate                                                  | Medium   | When precision matters more than throughput               |
@@ -407,6 +440,8 @@ A second-stage reranker re-scores candidates after first-stage retrieval. Contro
 | `llm-listwise`  | `true`       | All candidates sent to LLM in one prompt, returns a structured-output `RankedOrder`; fewer API calls than pointwise      | High     | Final precision pass for generation endpoints             |
 | `bm25`          | `false`      | Re-scores vector-retrieved candidates by BM25 term frequency in-process                                                  | Very low | Keyword-heavy technical queries as cheap second pass      |
 | `rrf`           | `false`      | Reciprocal Rank Fusion (k=60) merges vector + keyword rank lists                                                         | Very low | Default safe choice with hybrid search                    |
+
+</details>
 
 `RerankingPostProcessor` wraps any reranker behind a circuit breaker (`com.org.common.CircuitBreaker`
 — a small homegrown breaker, not Resilience4j, which is declared as a dependency but currently
@@ -421,6 +456,11 @@ automatically when the circuit is open).
 This project prefers a real Spring AI building block over a hand-rolled equivalent wherever one
 exists at the pinned version (`spring-ai 2.0.1`). Where it doesn't exist yet, the custom code stays.
 
+<img src="images/tables/README/spring-ai-components-used.webp" width="860" alt="Table: Spring AI Components Used (Structured LLM output, Query rewriting, Query expansion, Modular RAG advisor pipeline, Content-moderation gate, Embedding batching, Document readers, Vector store + filters, Evaluation)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Spring AI Components Used -->
 | Concern                      | Spring AI component used                                                                                        | Where                                                                                                                                                                                          |
 |------------------------------|-----------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Structured LLM output        | `ChatClient.CallResponseSpec.entity(Class, spec -> spec.useProviderStructuredOutput())` / `BeanOutputConverter` | `LlmPointwiseReranker`, `LlmListwiseReranker`, `ChunkingStrategyClassifier`, `RetrievalStrategyClassifier`, `ContextSufficiencyJudge` — all parse a typed object instead of regexing free text |
@@ -432,6 +472,8 @@ exists at the pinned version (`spring-ai 2.0.1`). Where it doesn't exist yet, th
 | Document readers             | Spring AI's PDF/Markdown/Tika readers                                                                           | `ingestion/reader/`                                                                                                                                                                            |
 | Vector store + filters       | Spring AI `VectorStore` / `FilterExpressionBuilder`                                                             | `vectorstore/`, `retrieval/search/`                                                                                                                                                            |
 | Evaluation                   | Spring AI `FactCheckingEvaluator` / `RelevancyEvaluator`                                                        | `GenerationEvaluator`                                                                                                                                                                          |
+
+</details>
 
 **Deliberately still custom** (no Spring AI equivalent at this version, or the existing custom
 logic does more than the built-in): keyword/hybrid search (`KeywordSearchStrategy`,
@@ -446,6 +488,11 @@ project's dual-store architecture).
 <a id="design-patterns"></a>
 ## <span style="color:hsl(25,80%,58%)"><a name="h-00-design-patterns"><img src="images/icons/heading/README/00-design-patterns.svg" height="36" align="middle" alt="Design Patterns"></a></span>
 
+<img src="images/tables/README/design-patterns.webp" width="860" alt="Table: Design Patterns (Strategy, Chain of Responsibility, Factory, Template Method, Composite, Proxy (protection), Facade, Adapter)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design Patterns -->
 | Pattern                     | Where                                                                                                                                                                                                                   | Why                                               |
 |-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------|
 | **Strategy**                | `ChunkingStrategy` (6 chunking algorithms) · `SearchStrategy` (3 search modes) · `Reranker` (6 rerankers) · `QueryTransformer` (4 transformers, 2 of which delegate internally to Spring AI's own transformer/expander) | Swap algorithm at runtime via config              |
@@ -456,6 +503,8 @@ project's dual-store architecture).
 | **Proxy (protection)**      | `RerankingPostProcessor` wrapping `Reranker`                                                                                                                                                                            | Adds circuit breaker, cache, cost cap, metrics    |
 | **Facade**                  | `IngestionOrchestrator` · `PromptOrchestrator`                                                                                                                                                                          | One entry point over multi-step pipelines         |
 | **Adapter**                 | `ExcelDocumentReader` · `OcrPdfAugmentor`                                                                                                                                                                               | Bridge third-party APIs into the document model   |
+
+</details>
 
 ---
 
@@ -568,10 +617,17 @@ curl -s -X POST http://localhost:8085/api/v1/retrieve \
 
 `PromptInjectionGuard` provides two distinct check modes, both driven by `InjectionGuardProperties` (`app.security.injection-guard.*`):
 
+<img src="images/tables/README/prompt-injection-protection.webp" width="700" alt="Table: Prompt Injection Protection (isQuerySafe(String query), filter(List chunks))">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Prompt Injection Protection -->
 | Method                       | Called from                                                         | What it checks              |
 |------------------------------|---------------------------------------------------------------------|-----------------------------|
 | `isQuerySafe(String query)`  | `GenerationService` before any LLM or retrieval call                | The raw user query          |
 | `filter(List<Chunk> chunks)` | `GenerationService` after retrieval, before the prompt is assembled | Each retrieved chunk's text |
+
+</details>
 
 `InjectionGuardProperties` ships 21 compiled regex patterns covering:
 
@@ -680,6 +736,11 @@ llm-rag-pipeline/
 <a id="service-ports"></a>
 ## <span style="color:hsl(340,80%,58%)"><a name="h-00-service-ports"><img src="images/icons/heading/README/00-service-ports.svg" height="36" align="middle" alt="Service Ports"></a></span>
 
+<img src="images/tables/README/service-ports.webp" width="700" alt="Table: Service Ports (RAG application, PostgreSQL, OpenSearch, OpenSearch Dashboards, MongoDB, Mongo Express (GUI), Redis, Prometheus, Grafana, Tempo, Loki)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Service Ports -->
 | Service               | Port               |
 |-----------------------|--------------------|
 | RAG application       | 8081               |
@@ -693,3 +754,5 @@ llm-rag-pipeline/
 | Grafana               | 3000               |
 | Tempo                 | 3200 / 4317 / 4318 |
 | Loki                  | 3100               |
+
+</details>

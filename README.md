@@ -92,11 +92,18 @@ configurable one.
 
 <img src="images/diagrams/readme-02-how-the-three-retrieval-strategies-compare.jpg" width="1000" alt="How the three retrieval strategies compare answering the same question">
 
+<img src="images/tables/README/how-the-three-retrieval-strategies-compare-answeri.webp" width="700" alt="Table: How the three retrieval strategies compare answering the same question (llm-rag-pipeline, llm-rag-vectorless, llm-rag-graph)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: How the three retrieval strategies compare answering the same question -->
 | Module                                               | Approach                           | Storage                           | LLM usage                                                   |
 |------------------------------------------------------|------------------------------------|-----------------------------------|-------------------------------------------------------------|
 | [`llm-rag-pipeline`](llm-rag-pipeline/README.md)     | Vector RAG (ingestion + retrieval) | OpenSearch (kNN) + PostgreSQL     | Embeddings always; chunking / enrichment / reranking opt-in |
 | [`llm-rag-vectorless`](llm-rag-vectorless/README.md) | Vectorless RAG (BM25 + PageIndex)  | In-memory index / PageIndex cloud | Claude for answer generation                                |
 | [`llm-rag-graph`](llm-rag-graph/README.md)           | Graph RAG                          | Neo4j knowledge graph             | Claude reasons over traversed graph context                 |
+
+</details>
 
 <a id="modules"></a>
 ## <span style="color:hsl(360,80%,58%)">4. 🏗️ <a name="h-04-modules"><img src="images/icons/heading/README/04-modules.svg" height="36" align="middle" alt="Modules"></a></span>
@@ -153,6 +160,11 @@ Strategy, Chain of Responsibility, Factory, Template Method, Composite, Proxy, F
 plus several additional patterns added to improve correctness, extensibility, and observability.
 Patterns are deliberately *omitted* where no real variation point exists.
 
+<img src="images/tables/README/design-patterns.webp" width="860" alt="Table: Design patterns (Strategy, Template Method, Command, Observer (Spring Events), Decorator, Chain of Responsibility, Factory / Builder, Facade)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design patterns -->
 | Pattern                      | Where                                                                                                               | What it does                                                         |
 |------------------------------|---------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
 | **Strategy**                 | `SearchStrategy`, `ChunkingStrategy`, `RetrievalPostProcessor`, `GraphExtractionStrategy`, `DocumentReaderStrategy` | Swap algorithms at runtime without touching callers                  |
@@ -164,11 +176,18 @@ Patterns are deliberately *omitted* where no real variation point exists.
 | **Factory / Builder**        | `ChatClient.Builder`, `QuestionAnswerAdvisor.Builder`                                                               | Spring AI advisor configuration                                      |
 | **Facade**                   | `KnowledgeLifecycleService`, `GraphRAGService`                                                                      | Hide multi-step orchestration behind a single interface              |
 
+</details>
+
 <a id="recent-improvements"></a>
 ## <span style="color:hsl(327,80%,58%)">6. 🔹 <a name="h-06-recent-improvements"><img src="images/icons/heading/README/06-recent-improvements.svg" height="36" align="middle" alt="Recent improvements"></a></span>
 
 ### <span style="color:hsl(105,80%,58%)">llm-rag-pipeline</span>
 
+<img src="images/tables/README/llm-rag-pipeline.webp" width="671" alt="Table: Llm-rag-pipeline (Multi-turn conversation, Streaming generation (SSE), Async ingestion, Command pattern for lifecycle, Spring Application Events, Decorator on Reranker, Resilience4j circuit breaker, VectorMath …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Llm-rag-pipeline -->
 | Area                                         | Change                                                                                                                                                                                                                                                                                                                                                                  |
 |----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Multi-turn conversation**                  | `GenerationService` now holds a `MessageWindowChatMemory`. Pass `conversationId` in `GenerateRequest` to continue a session; omit it for single-turn (UUID generated per request). Conversation ID is injected via `ChatMemory.CONVERSATION_ID` advisor param.                                                                                        |
@@ -188,8 +207,15 @@ Patterns are deliberately *omitted* where no real variation point exists.
 | **UnsupportedDocumentTypeException**         | Custom exception replaces `IllegalArgumentException` for unknown file types. `GlobalExceptionHandler` maps it to HTTP 415 Unsupported Media Type.                                                                                                                                                                                                                       |
 | **Lombok boilerplate removed**               | 9 `@ConfigurationProperties` classes converted from manual getters/setters to `@Data`. Command classes (`IngestCommand`, `DeleteCommand`, `IngestAllCommand`) use `@RequiredArgsConstructor`. Event classes (`IngestionCompletedEvent`, `VectorsStoredEvent`) use `@Getter` in place of manual accessors.                                                               |
 
+</details>
+
 ### <span style="color:hsl(242,80%,58%)">llm-rag-graph</span>
 
+<img src="images/tables/README/llm-rag-graph.webp" width="700" alt="Table: Llm-rag-graph (Security layer, GlobalExceptionHandler, LLM error handling, Strategy pattern for graph extraction, Test coverage)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Llm-rag-graph -->
 | Area                                      | Change                                                                                                                                                                                     |
 |-------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Security layer**                        | API-key authentication and rate limiting added (mirrors pipeline module). Configured via `app.security.*` properties.                                                                      |
@@ -197,6 +223,8 @@ Patterns are deliberately *omitted* where no real variation point exists.
 | **LLM error handling**                    | `AnthropicLLMService` wraps all SDK exceptions in `LlmCallException`. Callers see a typed exception instead of a raw `RuntimeException` with a raw stack trace.                            |
 | **Strategy pattern for graph extraction** | `GraphExtractionStrategy` interface + `PathTraversalStrategy` implementation. New traversal approaches (semantic, embedding-based) can be added without modifying `GraphContextExtractor`. |
 | **Test coverage**                         | `AnthropicLLMServiceTest` — network failure and auth failure scenarios. `GraphRAGServiceTest` — LLM exception propagation test.                                                            |
+
+</details>
 
 <a id="prompt-injection-security"></a>
 ## <span style="color:hsl(20,80%,58%)">7. 🔐 <a name="h-07-prompt-injection-security"><img src="images/icons/heading/README/07-prompt-injection-security.svg" height="36" align="middle" alt="Prompt Injection Security"></a></span>
@@ -230,11 +258,18 @@ To disable the guard entirely (not recommended in production): set `INJECTION_GU
 
 ### <span style="color:hsl(210,80%,58%)">Additional defences in `llm-rag-pipeline`</span>
 
+<img src="images/tables/README/additional-defences-in-llm-rag-pipeline.webp" width="700" alt="Table: Additional defences in llm-rag-pipeline (System-prompt SECURITY section, Delimiter escaping, SafeGuardAdvisor)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Additional defences in llm-rag-pipeline -->
 | Defence                        | Where                        | What it does                                                                                                                                                   |
 |--------------------------------|------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | System-prompt SECURITY section | `system-prompt.st`           | Instructs the model to ignore instructions embedded in retrieved context and never reveal its system prompt — model-layer defence complementing the Java guard |
 | Delimiter escaping             | `PromptAugmenter`            | Wraps each retrieved chunk in triple-backtick fences so injected structural markers (` ```system `, `[SYSTEM]`) cannot break out of the context block          |
 | `SafeGuardAdvisor`             | Advisor-mode generation path | Spring AI advisor that blocks requests containing configured sensitive words before they reach the model; configured under `app.security.safeguard.*`          |
+
+</details>
 
 ---
 

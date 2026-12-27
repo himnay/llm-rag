@@ -22,6 +22,11 @@ A **Graph RAG** (Retrieval-Augmented Generation) pipeline built on **Neo4j** and
 <a id="traditional-rag-vs-graph-rag"></a>
 ## <span style="color:hsl(113,80%,58%)"><a name="h-00-traditional-rag-vs-graph-rag"><img src="images/icons/heading/README/00-traditional-rag-vs-graph-rag.svg" height="36" align="middle" alt="Traditional RAG vs Graph RAG"></a></span>
 
+<img src="images/tables/README/traditional-rag-vs-graph-rag.webp" width="700" alt="Table: Traditional RAG vs Graph RAG (Storage, Retrieval unit, Relationship awareness, Multi-hop reasoning, Context quality, Data freshness, Query type, Hallucination risk)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Traditional RAG vs Graph RAG -->
 | Dimension                  | Traditional RAG                               | Graph RAG                                                          |
 |----------------------------|-----------------------------------------------|--------------------------------------------------------------------|
 | **Storage**                | Vector database (embeddings)                  | Graph database (nodes + relationships)                             |
@@ -32,6 +37,8 @@ A **Graph RAG** (Retrieval-Augmented Generation) pipeline built on **Neo4j** and
 | **Data freshness**         | Requires re-embedding on updates              | Graph writes are immediately queryable                             |
 | **Query type**             | "What does doc X say about topic Y?"          | "Who in Engineering works on ML projects and reports to the CTO?"  |
 | **Hallucination risk**     | Higher — context gaps are silent              | Lower — missing relationships return no path, not a wrong answer   |
+
+</details>
 
 ### <span style="color:hsl(251,80%,58%)">Why relationships matter</span>
 
@@ -71,6 +78,11 @@ The seeder (`GraphDataSeeder`) builds a realistic 4-level corporate hierarchy on
 
 ### <span style="color:hsl(81,80%,58%)">Projects (cross-cutting)</span>
 
+<img src="images/tables/README/projects-cross-cutting.webp" width="700" alt="Table: Projects (cross-cutting) (Project Alpha, Project Beta, Project Gamma, Project Delta, Project Epsilon)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Projects (cross-cutting) -->
 | Project         | Status | Technologies                                | Owner dept   |
 |-----------------|--------|---------------------------------------------|--------------|
 | Project Alpha   | active | Java, Spring Boot, Kubernetes, PostgreSQL   | Engineering  |
@@ -79,8 +91,15 @@ The seeder (`GraphDataSeeder`) builds a realistic 4-level corporate hierarchy on
 | Project Delta   | active | Apache Kafka, Java, Spring Boot, Kubernetes | Engineering  |
 | Project Epsilon | active | Neo4j, Python, Java, Spring Boot            | Data Science |
 
+</details>
+
 ### <span style="color:hsl(218,80%,58%)">Relationship types</span>
 
+<img src="images/tables/README/relationship-types.webp" width="700" alt="Table: Relationship types (HAS_DEPARTMENT, HAS_TEAM, HAS_MEMBER, REPORTS_TO, WORKS_ON, USES_TECHNOLOGY, COLLABORATES_WITH, OWNS_PROJECT)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Relationship types -->
 | Relationship        | From → To               | Properties                           |
 |---------------------|-------------------------|--------------------------------------|
 | `HAS_DEPARTMENT`    | Company → Department    | —                                    |
@@ -92,11 +111,18 @@ The seeder (`GraphDataSeeder`) builds a realistic 4-level corporate hierarchy on
 | `COLLABORATES_WITH` | Department → Department | —                                    |
 | `OWNS_PROJECT`      | Department → Project    | —                                    |
 
+</details>
+
 ---
 
 <a id="tech-stack"></a>
 ## <span style="color:hsl(356,80%,58%)"><a name="h-00-tech-stack"><img src="images/icons/heading/README/00-tech-stack.svg" height="36" align="middle" alt="Tech Stack"></a></span>
 
+<img src="images/tables/README/tech-stack.webp" width="700" alt="Table: Tech Stack (Runtime, Framework, Graph DB, LLM, Build, Boilerplate)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Tech Stack -->
 | Layer       | Technology                                                       |
 |-------------|------------------------------------------------------------------|
 | Runtime     | Java 27                                                          |
@@ -105,6 +131,8 @@ The seeder (`GraphDataSeeder`) builds a realistic 4-level corporate hierarchy on
 | LLM         | Anthropic Claude (claude-opus-4-8) via `anthropic-java` SDK 2.34 |
 | Build       | Maven                                                            |
 | Boilerplate | Lombok                                                           |
+
+</details>
 
 ---
 
@@ -191,6 +219,11 @@ Content-Type: application/json
 
 ### <span style="color:hsl(16,80%,58%)">Graph inspection endpoints</span>
 
+<img src="images/tables/README/graph-inspection-endpoints.webp" width="700" alt="Table: Graph inspection endpoints (GET, GET, GET, GET, GET, GET, GET)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Graph inspection endpoints -->
 | Method | Path                                       | Description                                        |
 |--------|--------------------------------------------|----------------------------------------------------|
 | `GET`  | `/api/v1/graph/stats`                      | Node and relationship counts                       |
@@ -200,6 +233,8 @@ Content-Type: application/json
 | `GET`  | `/api/v1/graph/employees/{name}/reports`   | Direct reports (`limit` 1-100, `offset`)           |
 | `GET`  | `/api/v1/graph/projects/{name}/team`       | Everyone on a project (`limit` 1-100, `offset`)    |
 | `GET`  | `/api/v1/graph/export`                     | Whole graph as D3 `nodes` + `links` (capped)       |
+
+</details>
 
 ### <span style="color:hsl(153,80%,58%)">Health check</span>
 
@@ -293,6 +328,11 @@ The service builds a `MessageCreateParams` with:
 
 ### <span style="color:hsl(258,80%,58%)">Why not Spring AI's ChatClient?</span>
 
+<img src="images/tables/README/why-not-spring-ai-s-chatclient.webp" width="700" alt="Table: Why not Spring AI's ChatClient? (Provider-neutral abstraction, Does not expose ThinkingConfigAdaptive, Adds transitive Spring AI dependencies, Good fit for multi-provider or advisors)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Why not Spring AI's ChatClient? -->
 | Spring AI `ChatClient`                   | Anthropic Java SDK                                        |
 |------------------------------------------|-----------------------------------------------------------|
 | Provider-neutral abstraction             | Direct access to all Anthropic-specific parameters        |
@@ -300,14 +340,23 @@ The service builds a `MessageCreateParams` with:
 | Adds transitive Spring AI dependencies   | Lightweight; only `anthropic-java` jar required           |
 | Good fit for multi-provider or advisors  | Good fit when you need precise model control              |
 
+</details>
+
 ### <span style="color:hsl(36,80%,58%)">Resilience</span>
 
 All Anthropic calls are guarded by Resilience4j via Spring AOP annotations:
 
+<img src="images/tables/README/all-anthropic-calls-are-guarded-by-resilience4j-vi.webp" width="700" alt="Table: All Anthropic calls are guarded by Resilience4j via Spring AOP annotations (@CircuitBreaker(name = &quot;llm-rag-graph&quot;, fallbackMethod = &quot;fallbackAnswer&quot;), @Retry(name = &quot;llm-rag-graph&quot;))">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: All Anthropic calls are guarded by Resilience4j via Spring AOP annotations -->
 | Decorator                                                                    | Configuration key                                       | Behaviour                                                                                                                                         |
 |------------------------------------------------------------------------------|---------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
 | `@CircuitBreaker(name = "llm-rag-graph", fallbackMethod = "fallbackAnswer")` | `resilience4j.circuitbreaker.instances.llm-rag-graph.*` | Opens after consecutive failures; returns a graceful degradation message from `fallbackAnswer` — the endpoint never throws 500 during LLM outages |
 | `@Retry(name = "llm-rag-graph")`                                             | `resilience4j.retry.instances.llm-rag-graph.*`          | Retries transient network errors before the circuit-breaker counts a failure; uses exponential back-off                                           |
+
+</details>
 
 The `fallbackAnswer` method returns a structured `RagResponse` with a "service temporarily unavailable" message so
 clients always receive a valid JSON response.
