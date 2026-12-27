@@ -7,11 +7,13 @@ COPY target/*.jar app.jar
 RUN java -Djarmode=tools -jar app.jar extract --layers --launcher --destination extracted
 
 FROM sapmachine:27-jre-alpine
+RUN addgroup -S spring && adduser -S -G spring spring
 WORKDIR /app
 COPY --from=extract /app/extracted/dependencies/ ./
 COPY --from=extract /app/extracted/spring-boot-loader/ ./
 COPY --from=extract /app/extracted/snapshot-dependencies/ ./
 COPY --from=extract /app/extracted/application/ ./
+USER spring:spring
 EXPOSE 8080
 # ZGC is generational-only since JDK 24 (JEP 490); JDK 27 rejects the old -XX:+ZGenerational flag
 ENTRYPOINT ["java", "-XX:+UseZGC", "org.springframework.boot.loader.launch.JarLauncher"]
